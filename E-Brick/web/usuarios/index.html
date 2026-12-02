@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usuários — &amp;Brick</title>
+    <link href="/lib.css" rel="stylesheet">
+    <link href="usuarios.css" rel="stylesheet">
+    <script type="module" src="usuarios.js"></script>
+</head>
+
+<body>
+    <main class="conteudo">
+        <header class="cabecalho">
+            <div>
+                <h1>Usuários</h1>
+                <p>Quem acessa o sistema e o que cada pessoa pode fazer.</p>
+            </div>
+            <button type="button" class="botao botao-primario oculto" id="novo"></button>
+        </header>
+
+        <div class="tabela-moldura">
+            <table class="tabela-acao">
+                <thead><tr><th>Usuário</th><th>Acesso</th><th class="dir">Permissões</th></tr></thead>
+                <tbody id="usuarios"><tr class="carregando"><td colspan="3"><span></span></td></tr></tbody>
+            </table>
+        </div>
+    </main>
+
+    <dialog class="gaveta" id="gaveta-usuario" aria-labelledby="titulo-usuario">
+        <form novalidate>
+            <div class="gaveta-topo">
+                <div>
+                    <h2 id="titulo-usuario" data-titulo></h2>
+                    <p data-subtitulo></p>
+                </div>
+                <button type="button" class="botao botao-fantasma botao-icone" data-fechar aria-label="Fechar"></button>
+            </div>
+
+            <div class="gaveta-corpo">
+                <p class="erro-formulario" role="alert"></p>
+
+                <fieldset class="campos grade">
+                    <div class="campo meio">
+                        <label for="login">Login</label>
+                        <input id="login" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
+                        <small>Letras sem acento, números, ponto, hífen ou sublinhado.</small>
+                    </div>
+                    <div class="campo meio">
+                        <label for="senha" id="rotulo-senha">Senha</label>
+                        <input id="senha" type="password" autocomplete="new-password" maxlength="72">
+                        <small id="ajuda-senha">Pelo menos 6 caracteres.</small>
+                    </div>
+
+                    <section class="campo" aria-labelledby="t-permissoes">
+                        <span class="rotulo" id="t-permissoes">Permissões</span>
+                        <p class="nota oculto" id="nota-permissoes"></p>
+                        <div id="permissoes" class="grupos-permissoes"></div>
+                    </section>
+                </fieldset>
+            </div>
+
+            <div class="gaveta-rodape">
+                <button type="button" class="botao botao-perigo so-edicao" data-excluir></button>
+                <span class="espaco"></span>
+                <button type="button" class="botao" data-fechar>Fechar</button>
+                <button type="submit" class="botao botao-primario" data-salvar></button>
+            </div>
+        </form>
+    </dialog>
+</body>
+
+</html>

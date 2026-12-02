@@ -1,0 +1,120 @@
+.login {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+    min-height: 100vh;
+}
+
+/* Lado da marca: grafite, com a trena atravessando a tela */
+.login-marca {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+    padding: 64px 0 64px 64px;
+    background: var(--grafite);
+    color: var(--concreto-0);
+    overflow: hidden;
+}
+
+.login-logo {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: clamp(56px, 8vw, 112px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.login-logo span {
+    display: grid;
+    place-items: center;
+    width: 1.05em;
+    height: 1.05em;
+    border-radius: 0.08em;
+    background: var(--amarelo);
+    color: var(--grafite);
+}
+
+.login-trena { position: relative; }
+
+.login-trena .trena {
+    height: 44px;
+    border-radius: 3px 0 0 3px;
+    background-size: 100% 100%, 100% 40%;
+    transform-origin: left center;
+    animation: desenrolar 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.login-escala {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    position: absolute;
+    left: 4px;
+    top: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--grafite);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    animation: aparecer 0.4s 0.6s both;
+}
+
+.login-escala li { width: 50px; flex-shrink: 0; }
+
+.login-lema {
+    max-width: 26ch;
+    font-size: 24px;
+    line-height: 1.3;
+    color: #c9ced1;
+}
+
+@keyframes desenrolar { from { transform: scaleX(0.04); } }
+@keyframes aparecer { from { opacity: 0; } }
+
+/* Lado do formulário */
+.login-painel {
+    display: grid;
+    place-items: center;
+    padding: 48px 32px;
+}
+
+#form-login {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: min(360px, 100%);
+}
+
+#form-login h1 {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+#form-login > p.mudo { margin-top: -10px; }
+
+.senha { position: relative; }
+.senha input { padding-right: 92px; }
+.senha button {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+#form-login .erro-formulario { margin: 0; }
+
+#entrar { min-height: 46px; font-size: 16px; }
+
+@media (max-width: 820px) {
+    .login { grid-template-columns: 1fr; }
+    .login-marca { padding: 40px 0 32px 28px; gap: 24px; }
+    .login-lema { font-size: 19px; }
+    .login-trena .trena { height: 32px; }
+    .login-escala { top: 12px; }
+}

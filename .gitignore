@@ -1,0 +1,19 @@
+# Eclipse
+.metadata/
+.recommenders/
+bin/
+*.class
+
+# IntelliJ / VS Code
+.idea/
+*.iml
+out/
+.vscode/
+
+# Configuração local do banco (tem a senha): use E-Brick/ebrick.properties.exemplo
+ebrick.properties
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini

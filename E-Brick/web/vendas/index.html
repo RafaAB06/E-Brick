@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vendas — &amp;Brick</title>
+    <link href="/lib.css" rel="stylesheet">
+    <script type="module" src="vendas.js"></script>
+</head>
+
+<body>
+    <main class="conteudo">
+        <header class="cabecalho">
+            <div>
+                <h1>Vendas</h1>
+                <p>Registre vendas, receba pagamentos e consulte o histórico.</p>
+            </div>
+            <button type="button" class="botao botao-primario" id="nova"></button>
+        </header>
+
+        <section id="listagem" aria-label="Vendas"></section>
+    </main>
+
+    <!-- Nova venda -->
+    <dialog class="gaveta larga" id="gaveta-nova" aria-labelledby="titulo-nova">
+        <form novalidate>
+            <div class="gaveta-topo">
+                <div>
+                    <h2 id="titulo-nova">Nova venda</h2>
+                    <p>Escolha o cliente e adicione os produtos. O preço é o de venda do cadastro.</p>
+                </div>
+                <button type="button" class="botao botao-fantasma botao-icone" data-fechar aria-label="Fechar"></button>
+            </div>
+
+            <div class="gaveta-corpo">
+                <p class="erro-formulario" role="alert"></p>
+
+                <section class="secao-gaveta" aria-labelledby="t-cliente">
+                    <div class="secao-topo">
+                        <h3 id="t-cliente">Cliente</h3>
+                        <button type="button" class="botao botao-fantasma" id="sem-cliente">Vender sem identificar</button>
+                    </div>
+                    <div id="cliente-escolhido" class="escolhido oculto"></div>
+                    <div id="escolher-cliente">
+                        <div class="seletor" id="seletor-cliente">
+                            <label class="busca">
+                                <span class="sr">Buscar cliente</span>
+                                <input class="entrada" placeholder="Buscar por nome, CPF ou CNPJ" autocomplete="off"
+                                    role="combobox" aria-expanded="false" aria-controls="lista-clientes" aria-autocomplete="list">
+                            </label>
+                            <ul class="opcoes oculto" id="lista-clientes" role="listbox" aria-label="Clientes encontrados"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="secao-gaveta" aria-labelledby="t-itens">
+                    <h3 id="t-itens">Produtos</h3>
+                    <div class="seletor" id="seletor-produto">
+                        <label class="busca">
+                            <span class="sr">Buscar produto</span>
+                            <input class="entrada" placeholder="Buscar por código ou nome do produto" autocomplete="off"
+                                role="combobox" aria-expanded="false" aria-controls="lista-produtos" aria-autocomplete="list">
+                        </label>
+                        <ul class="opcoes oculto" id="lista-produtos" role="listbox" aria-label="Produtos encontrados"></ul>
+                    </div>
+
+                    <div class="tabela-moldura itens">
+                        <table>
+                            <thead>
+                                <tr><th>Produto</th><th>Quantidade</th><th class="dir opcional">Preço</th><th class="dir">Subtotal</th><th><span class="sr">Remover</span></th></tr>
+                            </thead>
+                            <tbody id="itens"></tbody>
+                        </table>
+                        <div class="estado" id="itens-vazio"><p>Os produtos adicionados aparecem aqui.</p></div>
+                    </div>
+                </section>
+
+                <section class="secao-gaveta">
+                    <div class="linha-campos">
+                        <div class="campo">
+                            <label for="desconto">Desconto na venda (R$) <span class="mudo">(opcional)</span></label>
+                            <input id="desconto" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                        </div>
+                        <div class="campo">
+                            <span class="rotulo">Soma dos produtos</span>
+                            <p class="num" id="subtotal">R$ 0,00</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="gaveta-rodape">
+                <div class="total">
+                    <span>Total</span>
+                    <strong id="total" class="num">R$ 0,00</strong>
+                </div>
+                <span class="espaco"></span>
+                <button type="button" class="botao" data-fechar>Cancelar</button>
+                <button type="submit" class="botao botao-primario" id="registrar">Registrar venda</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Detalhe da venda -->
+    <dialog class="gaveta" id="gaveta-venda" aria-labelledby="titulo-venda">
+        <form novalidate>
+            <div class="gaveta-topo">
+                <div>
+                    <h2 id="titulo-venda"></h2>
+                    <p id="data-venda"></p>
+                </div>
+                <button type="button" class="botao botao-fantasma botao-icone" data-fechar aria-label="Fechar"></button>
+            </div>
+
+            <div class="gaveta-corpo">
+                <p class="erro-formulario" role="alert"></p>
+
+                <div class="resumo-documento">
+                    <div>
+                        <span class="mudo">Cliente</span>
+                        <strong id="cliente-venda"></strong>
+                        <span class="secundario codigo" id="documento-venda"></span>
+                    </div>
+                    <div id="status-venda"></div>
+                </div>
+
+                <div class="tabela-moldura">
+                    <table>
+                        <thead><tr><th>Produto</th><th class="dir">Quantidade</th><th class="dir">Valor</th></tr></thead>
+                        <tbody id="itens-venda"></tbody>
+                        <tfoot id="totais-venda"></tfoot>
+                    </table>
+                </div>
+
+                <section class="secao-gaveta oculto" id="pagamentos" aria-labelledby="t-pagamentos">
+                    <h3 id="t-pagamentos">Pagamentos recebidos</h3>
+                    <ul class="lista-simples" id="lista-pagamentos"></ul>
+                </section>
+
+                <p class="nota" id="situacao-venda"></p>
+
+                <section class="secao-gaveta" id="receber-pagamento" aria-labelledby="t-receber">
+                    <h3 id="t-receber">Receber pagamento</h3>
+                    <div class="segmentos formas" role="radiogroup" aria-labelledby="t-receber" id="formas"></div>
+                    <div class="linha-campos">
+                        <div class="campo">
+                            <label for="valor-pagamento">Valor recebido (R$)</label>
+                            <input id="valor-pagamento" inputmode="decimal" autocomplete="off">
+                            <small>Pode ser parte do total: a venda fica em aberto até completar.</small>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="gaveta-rodape">
+                <button type="button" class="botao botao-perigo" id="cancelar-venda">Cancelar venda</button>
+                <span class="espaco"></span>
+                <button type="button" class="botao" data-fechar>Fechar</button>
+                <button type="submit" class="botao botao-primario" id="receber"></button>
+            </div>
+        </form>
+    </dialog>
+</body>
+
+</html>

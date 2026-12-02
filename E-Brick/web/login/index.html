@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar — &amp;Brick</title>
+    <link href="/lib.css" rel="stylesheet">
+    <link href="login.css" rel="stylesheet">
+    <script type="module" src="login.js"></script>
+</head>
+
+<body>
+    <div class="login">
+        <section class="login-marca" aria-hidden="true">
+            <p class="login-logo"><span>&amp;</span>Brick</p>
+            <div class="login-trena">
+                <div class="trena"></div>
+                <ol class="login-escala"></ol>
+            </div>
+            <p class="login-lema">Estoque, vendas e cadastros da loja em um só lugar.</p>
+        </section>
+
+        <main class="login-painel">
+            <form id="form-login" novalidate>
+                <h1>Entrar</h1>
+                <p class="mudo">Use o usuário e a senha cadastrados para você.</p>
+
+                <div class="campo">
+                    <label for="usuario">Usuário</label>
+                    <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+                </div>
+
+                <div class="campo">
+                    <label for="senha">Senha</label>
+                    <div class="senha">
+                        <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+                        <button type="button" class="botao botao-fantasma" id="mostrar-senha" aria-pressed="false">Mostrar</button>
+                    </div>
+                </div>
+
+                <p class="erro-formulario" id="erro" role="alert"></p>
+
+                <button type="submit" class="botao botao-escuro" id="entrar">Entrar</button>
+            </form>
+        </main>
+    </div>
+</body>
+
+</html>

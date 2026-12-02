@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estoque — &amp;Brick</title>
+    <link href="/lib.css" rel="stylesheet">
+    <script type="module" src="estoque.js"></script>
+</head>
+
+<body>
+    <main class="conteudo">
+        <header class="cabecalho">
+            <div>
+                <h1>Estoque</h1>
+                <p>Produtos, preços e quantidades. A barra mostra o estoque e a marca, o mínimo.</p>
+            </div>
+            <div class="acoes-cabecalho">
+                <button type="button" class="botao oculto" id="abrir-categorias">Categorias</button>
+                <button type="button" class="botao botao-primario oculto" id="novo"></button>
+            </div>
+        </header>
+
+        <section id="listagem" aria-label="Produtos"></section>
+    </main>
+
+    <dialog class="gaveta" id="gaveta-produto" aria-labelledby="titulo-produto">
+        <form novalidate>
+            <div class="gaveta-topo">
+                <div>
+                    <h2 id="titulo-produto" data-titulo></h2>
+                    <p data-subtitulo></p>
+                </div>
+                <button type="button" class="botao botao-fantasma botao-icone" data-fechar aria-label="Fechar"></button>
+            </div>
+
+            <div class="gaveta-corpo">
+                <p class="erro-formulario" role="alert"></p>
+
+                <fieldset class="campos grade">
+                    <div class="campo terco">
+                        <label for="codigo">Código</label>
+                        <input id="codigo" maxlength="30" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div class="campo dois-tercos">
+                        <label for="nome">Nome</label>
+                        <input id="nome" maxlength="150" autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="descricao">Descrição <span class="mudo">(opcional)</span></label>
+                        <textarea id="descricao" maxlength="2000"></textarea>
+                    </div>
+                    <div class="campo meio">
+                        <label for="categoria">Categoria</label>
+                        <select id="categoria"></select>
+                    </div>
+                    <div class="campo meio">
+                        <label for="unidade">Unidade de medida</label>
+                        <select id="unidade"></select>
+                    </div>
+                    <div class="campo terco">
+                        <label for="preco">Preço de venda (R$)</label>
+                        <input id="preco" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                    </div>
+                    <div class="campo terco">
+                        <label for="minimo">Estoque mínimo</label>
+                        <input id="minimo" inputmode="decimal" autocomplete="off" placeholder="0">
+                    </div>
+                    <div class="campo terco so-edicao">
+                        <span class="rotulo">Em estoque</span>
+                        <p id="em-estoque" class="num"></p>
+                    </div>
+                    <p class="nota so-novo">O estoque começa em zero. Ele aumenta quando uma compra é recebida e diminui com as vendas.</p>
+                    <p class="nota so-edicao">O estoque não é digitado: entra com as compras recebidas e sai com as vendas.</p>
+                    <label class="interruptor so-edicao">
+                        <span>
+                            <strong>Produto ativo</strong>
+                            <span class="secundario">Produtos inativos não aparecem em vendas e compras.</span>
+                        </span>
+                        <input type="checkbox" id="ativo">
+                        <span class="trilho" aria-hidden="true"></span>
+                    </label>
+                </fieldset>
+            </div>
+
+            <div class="gaveta-rodape">
+                <button type="button" class="botao botao-perigo so-edicao" data-excluir></button>
+                <span class="espaco"></span>
+                <button type="button" class="botao" data-fechar>Fechar</button>
+                <button type="submit" class="botao botao-primario" data-salvar></button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Categorias (RF02) -->
+    <dialog class="gaveta" id="gaveta-categorias" aria-labelledby="titulo-categorias">
+        <form novalidate>
+            <div class="gaveta-topo">
+                <div>
+                    <h2 id="titulo-categorias">Categorias</h2>
+                    <p>Agrupam os produtos no estoque e nos relatórios.</p>
+                </div>
+                <button type="button" class="botao botao-fantasma botao-icone" data-fechar aria-label="Fechar"></button>
+            </div>
+
+            <div class="gaveta-corpo">
+                <p class="erro-formulario" role="alert"></p>
+
+                <section class="secao-gaveta" aria-labelledby="t-categoria">
+                    <div class="secao-topo">
+                        <h3 id="t-categoria">Nova categoria</h3>
+                        <button type="button" class="botao botao-fantasma oculto" id="nova-categoria">Nova categoria</button>
+                    </div>
+                    <fieldset class="campos grade">
+                        <div class="campo">
+                            <label for="categoria-nome">Nome</label>
+                            <input id="categoria-nome" maxlength="100" autocomplete="off">
+                        </div>
+                        <div class="campo">
+                            <label for="categoria-descricao">Descrição <span class="mudo">(opcional)</span></label>
+                            <input id="categoria-descricao" maxlength="255" autocomplete="off">
+                        </div>
+                    </fieldset>
+                </section>
+
+                <section class="secao-gaveta">
+                    <div class="tabela-moldura">
+                        <table class="tabela-acao">
+                            <thead><tr><th>Categoria</th><th class="dir">Produtos</th></tr></thead>
+                            <tbody id="lista-categorias"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="gaveta-rodape">
+                <button type="button" class="botao botao-perigo oculto" id="excluir-categoria"></button>
+                <span class="espaco"></span>
+                <button type="button" class="botao" data-fechar>Fechar</button>
+                <button type="submit" class="botao botao-primario" id="salvar-categoria">Adicionar categoria</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+
+</html>

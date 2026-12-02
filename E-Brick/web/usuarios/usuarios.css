@@ -1,0 +1,30 @@
+.grupos-permissoes { display: grid; gap: 14px; }
+
+.grupo-permissao {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--concreto-2);
+    border-radius: var(--raio);
+    background: var(--branco);
+}
+
+.grupo-permissao legend {
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.grupo-permissao label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    cursor: pointer;
+}
+
+.grupo-permissao input { width: 16px; height: 16px; accent-color: var(--grafite); }
+.grupo-permissao input:disabled + span { color: var(--grafite-2); }
+.grupo-permissao small { margin-left: auto; color: var(--grafite-2); font-size: 12px; }
+
+.modulos-usuario { display: flex; flex-wrap: wrap; gap: 6px; }
+.modulos-usuario .selo::before { display: none; }

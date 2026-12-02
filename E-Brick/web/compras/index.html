@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Compras — &amp;Brick</title>
+    <link href="/lib.css" rel="stylesheet">
+    <script type="module" src="compras.js"></script>
+</head>
+
+<body>
+    <main class="conteudo">
+        <header class="cabecalho">
+            <div>
+                <h1>Compras</h1>
+                <p>Pedidos aos fornecedores. A mercadoria entra no estoque quando você confirma o recebimento.</p>
+            </div>
+            <button type="button" class="botao botao-primario" id="nova"></button>
+        </header>
+
+        <section id="listagem" aria-label="Compras"></section>
+    </main>
+
+    <!-- Nova compra / editar compra em aberto -->
+    <dialog class="gaveta larga" id="gaveta-compra" aria-labelledby="titulo-compra">
+        <form novalidate>
+            <div class="gaveta-topo">
+                <div>
+                    <h2 id="titulo-compra">Nova compra</h2>
+                    <p id="subtitulo-compra">Escolha o fornecedor e adicione os produtos.</p>
+                </div>
+                <button type="button" class="botao botao-fantasma botao-icone" data-fechar aria-label="Fechar"></button>
+            </div>
+
+            <div class="gaveta-corpo">
+                <p class="erro-formulario" role="alert"></p>
+
+                <section class="secao-gaveta" aria-labelledby="t-fornecedor">
+                    <h3 id="t-fornecedor">Fornecedor</h3>
+                    <div id="fornecedor-escolhido" class="escolhido oculto"></div>
+                    <div class="seletor" id="seletor-fornecedor">
+                        <label class="busca">
+                            <span class="sr">Buscar fornecedor</span>
+                            <input class="entrada" placeholder="Buscar por razão social, nome fantasia ou CNPJ" autocomplete="off"
+                                role="combobox" aria-expanded="false" aria-controls="lista-fornecedores" aria-autocomplete="list">
+                        </label>
+                        <ul class="opcoes oculto" id="lista-fornecedores" role="listbox" aria-label="Fornecedores encontrados"></ul>
+                    </div>
+                </section>
+
+                <section class="secao-gaveta" aria-labelledby="t-itens">
+                    <h3 id="t-itens">Produtos</h3>
+                    <div class="seletor" id="seletor-produto">
+                        <label class="busca">
+                            <span class="sr">Buscar produto</span>
+                            <input class="entrada" placeholder="Buscar por código ou nome do produto" autocomplete="off"
+                                role="combobox" aria-expanded="false" aria-controls="lista-produtos" aria-autocomplete="list">
+                        </label>
+                        <ul class="opcoes oculto" id="lista-produtos" role="listbox" aria-label="Produtos encontrados"></ul>
+                    </div>
+
+                    <div class="tabela-moldura itens">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Quantidade</th>
+                                    <th>Custo unitário</th>
+                                    <th class="opcional">Desconto</th>
+                                    <th class="dir">Subtotal</th>
+                                    <th><span class="sr">Remover</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="itens"></tbody>
+                        </table>
+                        <div class="estado" id="itens-vazio"><p>Os produtos adicionados aparecem aqui. O custo sugerido é o da última compra.</p></div>
+                    </div>
+                </section>
+
+                <section class="secao-gaveta">
+                    <div class="campo">
+                        <label for="observacao">Observação <span class="mudo">(opcional)</span></label>
+                        <textarea id="observacao" maxlength="1000" placeholder="Ex.: nº do pedido no fornecedor, prazo de entrega, condição de pagamento"></textarea>
+                    </div>
+                </section>
+            </div>
+
+            <div class="gaveta-rodape">
+                <div class="total">
+                    <span>Total da compra</span>
+                    <strong id="total">R$ 0,00</strong>
+                </div>
+                <span class="espaco"></span>
+                <button type="button" class="botao" data-fechar>Cancelar</button>
+                <button type="submit" class="botao botao-primario" id="salvar-compra">Registrar compra</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Detalhe da compra -->
+    <dialog class="gaveta larga" id="gaveta-detalhe" aria-labelledby="titulo-detalhe">
+        <form novalidate>
+            <div class="gaveta-topo">
+                <div>
+                    <h2 id="titulo-detalhe"></h2>
+                    <p id="data-detalhe"></p>
+                </div>
+                <button type="button" class="botao botao-fantasma botao-icone" data-fechar aria-label="Fechar"></button>
+            </div>
+
+            <div class="gaveta-corpo">
+                <p class="erro-formulario" role="alert"></p>
+
+                <div class="resumo-documento">
+                    <div>
+                        <span class="mudo">Fornecedor</span>
+                        <strong id="fornecedor-detalhe"></strong>
+                        <span class="secundario codigo" id="cnpj-detalhe"></span>
+                    </div>
+                    <div id="status-detalhe"></div>
+                </div>
+
+                <div class="tabela-moldura">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th class="dir">Quantidade</th>
+                                <th class="dir opcional">Custo unitário</th>
+                                <th class="dir opcional">Desconto</th>
+                                <th class="dir">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itens-detalhe"></tbody>
+                        <tfoot>
+                            <tr class="destaque"><td colspan="2">Total</td><td colspan="2" class="opcional"></td><td class="dir num" id="total-detalhe"></td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <p class="nota" id="observacao-detalhe"></p>
+                <p class="nota" id="situacao-detalhe"></p>
+            </div>
+
+            <div class="gaveta-rodape">
+                <button type="button" class="botao botao-perigo" id="cancelar-compra">Cancelar compra</button>
+                <span class="espaco"></span>
+                <button type="button" class="botao" data-fechar>Fechar</button>
+                <button type="button" class="botao" id="editar-compra"></button>
+                <button type="submit" class="botao botao-primario" id="receber-compra"></button>
+            </div>
+        </form>
+    </dialog>
+</body>
+
+</html>

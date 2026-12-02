@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fornecedores — &amp;Brick</title>
+    <link href="/lib.css" rel="stylesheet">
+    <script type="module" src="fornecedores.js"></script>
+</head>
+
+<body>
+    <main class="conteudo">
+        <header class="cabecalho">
+            <div>
+                <h1>Fornecedores</h1>
+                <p>Empresas de quem a loja compra mercadorias.</p>
+            </div>
+            <button type="button" class="botao botao-primario oculto" id="novo"></button>
+        </header>
+
+        <section id="listagem" aria-label="Fornecedores"></section>
+    </main>
+
+    <dialog class="gaveta" id="gaveta-fornecedor" aria-labelledby="titulo-fornecedor">
+        <form novalidate>
+            <div class="gaveta-topo">
+                <div>
+                    <h2 id="titulo-fornecedor" data-titulo></h2>
+                    <p data-subtitulo></p>
+                </div>
+                <button type="button" class="botao botao-fantasma botao-icone" data-fechar aria-label="Fechar"></button>
+            </div>
+
+            <div class="gaveta-corpo">
+                <p class="erro-formulario" role="alert"></p>
+
+                <fieldset class="campos grade">
+                    <div class="campo dois-tercos">
+                        <label for="razao">Razão social</label>
+                        <input id="razao" maxlength="150" autocomplete="off">
+                    </div>
+                    <div class="campo terco">
+                        <label for="cnpj">CNPJ</label>
+                        <input id="cnpj" autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="fantasia">Nome fantasia <span class="mudo">(opcional)</span></label>
+                        <input id="fantasia" maxlength="150" autocomplete="off">
+                    </div>
+                    <div class="campo meio">
+                        <label for="telefone">Telefone</label>
+                        <input id="telefone" type="tel" autocomplete="off">
+                    </div>
+                    <div class="campo meio">
+                        <label for="email">E-mail</label>
+                        <input id="email" type="email" maxlength="150" autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="endereco">Endereço</label>
+                        <input id="endereco" maxlength="200" autocomplete="off">
+                    </div>
+                    <div class="campo dois-tercos">
+                        <label for="cidade">Cidade</label>
+                        <input id="cidade" maxlength="100" autocomplete="off">
+                    </div>
+                    <div class="campo terco">
+                        <label for="estado">Estado</label>
+                        <select id="estado"></select>
+                    </div>
+                    <label class="interruptor so-edicao">
+                        <span>
+                            <strong>Fornecedor ativo</strong>
+                            <span class="secundario">Fornecedores inativos não aparecem ao registrar compras.</span>
+                        </span>
+                        <input type="checkbox" id="ativo">
+                        <span class="trilho" aria-hidden="true"></span>
+                    </label>
+                </fieldset>
+            </div>
+
+            <div class="gaveta-rodape">
+                <button type="button" class="botao botao-perigo so-edicao" data-excluir></button>
+                <span class="espaco"></span>
+                <button type="button" class="botao" data-fechar>Fechar</button>
+                <button type="submit" class="botao botao-primario" data-salvar></button>
+            </div>
+        </form>
+    </dialog>
+</body>
+
+</html>
