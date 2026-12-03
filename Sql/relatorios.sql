@@ -1,9 +1,5 @@
 -- ============================================================
--- EBRICK - SELECTS DOS RELATÓRIOS
--- ============================================================
--- Rode depois do ebrick.sql. Cada consulta é independente:
--- selecione uma e execute. Onde houver parâmetro (ex.: id_venda),
--- troque o valor de exemplo.
+-- RELATÓRIOS
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -16,7 +12,7 @@ WHERE data_venda >= CURRENT_DATE - INTERVAL '30 days'
 ORDER BY data_venda DESC;
 
 -- ------------------------------------------------------------
--- R02. Itens de uma venda (nota/comprovante)  -> parâmetro: id_venda
+-- R02. Itens de uma venda
 -- ------------------------------------------------------------
 SELECT id_venda, codigo, produto, unidade, quantidade,
        valor_unitario, desconto, subtotal
@@ -40,7 +36,7 @@ ORDER BY qtd_vendida DESC
 LIMIT 10;
 
 -- ------------------------------------------------------------
--- R05. Faturamento por forma de pagamento
+-- R05. Faturamento
 -- ------------------------------------------------------------
 SELECT forma_pagamento, mes, qtd_pagamentos, total_recebido
 FROM vw_faturamento_forma_pagamento
@@ -54,7 +50,7 @@ FROM vw_compras_por_fornecedor
 ORDER BY total_comprado DESC;
 
 -- ------------------------------------------------------------
--- R07. Vendas com saldo em aberto (contas a receber)
+-- R07. Vendas com saldo em aberto
 -- ------------------------------------------------------------
 SELECT id_venda, data_venda, cliente, total_venda, total_pago, saldo_aberto
 FROM vw_pagamentos_por_venda
@@ -71,7 +67,7 @@ WHERE ativo
 ORDER BY nome;
 
 -- ------------------------------------------------------------
--- R09. Ranking de clientes por valor comprado (JOIN cliente x vendas)
+-- R09. Ranking de clientes por valor comprado
 -- ------------------------------------------------------------
 SELECT cc.nome, cc.documento,
        COUNT(vv.id_venda)  AS qtd_compras,
