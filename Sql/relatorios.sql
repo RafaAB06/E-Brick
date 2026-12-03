@@ -47,34 +47,14 @@ FROM vw_faturamento_forma_pagamento
 ORDER BY mes DESC, total_recebido DESC;
 
 -- ------------------------------------------------------------
--- R06. Produtos com estoque igual ou abaixo do mínimo (RF14)
--- ------------------------------------------------------------
-SELECT codigo, produto, categoria, unidade,
-       qtd_estoque, estoque_minimo,
-       estoque_minimo - qtd_estoque AS falta_para_minimo
-FROM vw_estoque
-WHERE ativo
-  AND abaixo_minimo
-ORDER BY falta_para_minimo DESC, produto;
-
--- ------------------------------------------------------------
--- R07. Posição do estoque (RF13)
--- ------------------------------------------------------------
-SELECT codigo, produto, categoria, unidade,
-       qtd_entrada, qtd_saida, qtd_estoque, estoque_minimo
-FROM vw_estoque
-WHERE ativo
-ORDER BY categoria, produto;
-
--- ------------------------------------------------------------
--- R08. Compras por fornecedor
+-- R06. Compras por fornecedor
 -- ------------------------------------------------------------
 SELECT fornecedor, cnpj, qtd_compras, total_comprado, ultima_compra
 FROM vw_compras_por_fornecedor
 ORDER BY total_comprado DESC;
 
 -- ------------------------------------------------------------
--- R9. Vendas com saldo em aberto (contas a receber)
+-- R07. Vendas com saldo em aberto (contas a receber)
 -- ------------------------------------------------------------
 SELECT id_venda, data_venda, cliente, total_venda, total_pago, saldo_aberto
 FROM vw_pagamentos_por_venda
@@ -83,7 +63,7 @@ WHERE status <> 'CANCELADA'
 ORDER BY data_venda;
 
 -- ------------------------------------------------------------
--- R10. Ficha de clientes com CPF/CNPJ
+-- R08. Ficha de clientes com CPF/CNPJ
 -- ------------------------------------------------------------
 SELECT id, tipo_pessoa, nome, documento, telefone, email, cidade, estado
 FROM vw_clientes_completo
@@ -91,7 +71,7 @@ WHERE ativo
 ORDER BY nome;
 
 -- ------------------------------------------------------------
--- R11. Ranking de clientes por valor comprado (JOIN cliente x vendas)
+-- R09. Ranking de clientes por valor comprado (JOIN cliente x vendas)
 -- ------------------------------------------------------------
 SELECT cc.nome, cc.documento,
        COUNT(vv.id_venda)  AS qtd_compras,
@@ -104,7 +84,7 @@ GROUP BY cc.nome, cc.documento
 ORDER BY total_gasto DESC;
 
 -- ------------------------------------------------------------
--- R12. Produtos sem venda nos últimos 90 dias
+-- R10. Produtos sem venda nos últimos 90 dias
 -- ------------------------------------------------------------
 SELECT p.codigo, p.nome, c.nome AS categoria
 FROM produto p
