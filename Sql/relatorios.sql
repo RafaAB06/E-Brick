@@ -74,7 +74,7 @@ FROM vw_compras_por_fornecedor
 ORDER BY total_comprado DESC;
 
 -- ------------------------------------------------------------
--- R10. Vendas com saldo em aberto (contas a receber)
+-- R9. Vendas com saldo em aberto (contas a receber)
 -- ------------------------------------------------------------
 SELECT id_venda, data_venda, cliente, total_venda, total_pago, saldo_aberto
 FROM vw_pagamentos_por_venda
@@ -83,7 +83,7 @@ WHERE status <> 'CANCELADA'
 ORDER BY data_venda;
 
 -- ------------------------------------------------------------
--- R11. Ficha de clientes com CPF/CNPJ
+-- R10. Ficha de clientes com CPF/CNPJ
 -- ------------------------------------------------------------
 SELECT id, tipo_pessoa, nome, documento, telefone, email, cidade, estado
 FROM vw_clientes_completo
@@ -91,7 +91,7 @@ WHERE ativo
 ORDER BY nome;
 
 -- ------------------------------------------------------------
--- R12. Ranking de clientes por valor comprado (JOIN cliente x vendas)
+-- R11. Ranking de clientes por valor comprado (JOIN cliente x vendas)
 -- ------------------------------------------------------------
 SELECT cc.nome, cc.documento,
        COUNT(vv.id_venda)  AS qtd_compras,
@@ -104,7 +104,7 @@ GROUP BY cc.nome, cc.documento
 ORDER BY total_gasto DESC;
 
 -- ------------------------------------------------------------
--- R13. Produtos sem venda nos últimos 90 dias
+-- R12. Produtos sem venda nos últimos 90 dias
 -- ------------------------------------------------------------
 SELECT p.codigo, p.nome, c.nome AS categoria
 FROM produto p
