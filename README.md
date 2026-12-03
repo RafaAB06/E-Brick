@@ -29,18 +29,6 @@ Cada usuário vê apenas as abas liberadas pelas suas permissões. O servidor co
 | Fornecedores | Empresas de quem a loja compra | `CADASTRAR_FORNECEDOR`, `EDITAR_FORNECEDOR` |
 | Usuários | Logins, senhas e permissões de cada pessoa | `GERENCIAR_USUARIOS`, `GERENCIAR_PERMISSOES` |
 
-### Ciclo do estoque
-
-O estoque não é digitado: ele é calculado pela view `vw_estoque` a partir das movimentações.
-
-```text
-Compra ABERTA ──(confirmar recebimento)──► RECEBIDA ......... entra no estoque
-       └──────────────(cancelar)─────────► CANCELADA ........ não conta
-
-Venda  ABERTA ──(pagamentos cobrem o total)──► FINALIZADA ... sai do estoque
-  (já reserva)  └──────────(cancelar)────────► CANCELADA .... volta ao estoque
-```
-
 ---
 
 ## Requisitos Funcionais
@@ -84,15 +72,6 @@ Venda  ABERTA ──(pagamentos cobrem o total)──► FINALIZADA ... sai do e
 
 ![Diagrama Entidade-Relacionamento do &Brick](Documenta%C3%A7%C3%A3o/Diagrama%20ER/Diagrama_Ebrick.png)
 
-[Abrir o diagrama em PDF](Documenta%C3%A7%C3%A3o/Diagrama%20ER/Diagrama_Ebrick.pdf) · [Dicionário de Dados](Documenta%C3%A7%C3%A3o/Dicion%C3%A1rio%20de%20Dados.md)
-
-## Banco de dados
-
-| Arquivo | Conteúdo |
-|---|---|
-| [`Sql/ebrick.sql`](Sql/ebrick.sql) | Script completo: 15 tabelas, índices, funções, procedures, views, dados iniciais e grupos de acesso |
-| [`Sql/relatorios.sql`](Sql/relatorios.sql) | Consultas dos relatórios (vendas por período, mais vendidos, contas a receber, estoque abaixo do mínimo...) |
-
 - **Senhas** gravadas com bcrypt pela extensão `pgcrypto`; o login é conferido pela função `fn_autenticar_usuario`.
 - **Regras no banco:** `sp_receber_compra`, `sp_finalizar_venda`, `sp_cancelar_venda` e `sp_cadastrar_cliente`, além de `CHECK`, `UNIQUE` e chaves estrangeiras.
 - **Índices** nas chaves estrangeiras e nas buscas mais usadas (detalhes no [Dicionário de Dados](Documenta%C3%A7%C3%A3o/Dicion%C3%A1rio%20de%20Dados.md#índices)).
@@ -104,9 +83,11 @@ Venda  ABERTA ──(pagamentos cobrem o total)──► FINALIZADA ... sai do e
 
 | Tecnologia | Finalidade |
 |------------|------------|
-| Java 21 (compatível com 17 ou superior) | Backend: servidor HTTP próprio (`com.sun.net.httpserver`) |
-| HTML5, CSS3 e JavaScript (módulos ES) | Frontend, sem frameworks |
-| PostgreSQL 18 (compatível com 16 ou superior) | Sistema Gerenciador de Banco de Dados (SGBD) |
+| Eclipse | IDE para Java |
+| VS Code | Frontend básico |
+| Java 21 | Servidor HTTP próprio baseado no `com.sun.net.httpserver` |
+| HTML5, CSS3 e JS | Frontend, sem frameworks |
+| PostgreSQL 18 | Sistema Gerenciador de Banco de Dados (SGBD) |
 | PostgreSQL JDBC 42.7 e org.json | Bibliotecas Java (na pasta `E-Brick/lib`) |
 | Visual Paradigm Online | Modelagem UML |
 | Git / GitHub | Versionamento e entrega do projeto |
@@ -118,62 +99,27 @@ Venda  ABERTA ──(pagamentos cobrem o total)──► FINALIZADA ... sai do e
 ```text
 📦 ebrick
 ├── 📁 Documentação
-│   ├── 📁 Caso de Uso            Módulos de compras, estoque e vendas
-│   ├── 📁 Diagrama de Classes
-│   ├── 📁 Diagrama ER            Diagrama entidade-relacionamento (PDF e PNG)
-│   ├── 📁 Sequência              Adição de produto, compra e venda
-│   └── 📄 Dicionário de Dados.md
 │
-├── 📁 E-Brick                    Projeto Java (Eclipse)
+├── 📁 E-Brick                    Projeto Java
 │   ├── 📁 lib                    Driver do PostgreSQL e org.json
-│   ├── 📁 src/br/edu/unoesc/ebrick
-│   │   ├── auth                  Login, sessões, abas e permissões
-│   │   ├── config                Leitura do ebrick.properties
-│   │   ├── entities              Entidades, fábricas e repositórios (SQL)
-│   │   ├── http                  Servidor, handlers de cada aba e utilitários
-│   │   ├── main                  Classe Main
-│   │   ├── sql                   Pool de conexões, transações e tradução de erros
-│   │   └── validator             Validação de CPF, CNPJ, telefone, e-mail...
 │   ├── 📁 web                    Telas (uma pasta por aba) + lib.js e lib.css
-│   ├── 📄 ebrick.properties.exemplo
-│   ├── 📄 executar.bat           Compila e inicia no Windows
-│   └── 📄 executar.sh            Compila e inicia no Linux/macOS
+│   ├── 📁 docs                   Javadocs
+│   ├── 📄 executar.bat           Compila e inicia
 │
 └── 📁 Sql
     ├── 📄 ebrick.sql             Criação completa do banco
-    └── 📄 relatorios.sql         Consultas dos relatórios
+    └── 📄 relatorios.sql         Relatórios
 ```
 
 ---
 
 ## Como executar
 
-### 1. Pré-requisitos
+1. Criar um banco vazio chamado **`ebrick`** (ou rode `CREATE DATABASE ebrick;`);
+2. Executar `Sql/ebrick.sql`;
+3. Quando aparecer `&Brick em execução`, abra **<http://localhost:7777>** no navegador.
 
-- **Java JDK 17 ou superior** (o projeto usa o 21).
-- **PostgreSQL 16 ou superior** (o projeto usa o 18), com o pgAdmin ou o `psql`.
-
-### 2. Criar o banco
-
-1. No pgAdmin, crie um banco vazio chamado **`ebrick`** (ou rode `CREATE DATABASE ebrick;`).
-2. Abra o **Query Tool** nesse banco, carregue o arquivo [`Sql/ebrick.sql`](Sql/ebrick.sql) e execute o script inteiro.
-   Pelo terminal: `psql -U postgres -d ebrick -f Sql/ebrick.sql`
-
-Para começar do zero, apague o banco, crie-o de novo e rode o script outra vez.
-
-### 3. Configurar a conexão (se precisar)
-
-O sistema se conecta em `localhost:5432`, banco `ebrick`, usuário `postgres`, senha `postgres`. Se a senha do seu PostgreSQL for outra, copie `E-Brick/ebrick.properties.exemplo` para `E-Brick/ebrick.properties` e ajuste. Esse arquivo não vai para o Git.
-
-### 4. Iniciar o sistema
-
-**Pelo Eclipse:** *File → Import → Existing Projects into Workspace*, escolha a pasta `E-Brick` e execute `br.edu.unoesc.ebrick.main.Main` como *Java Application*.
-
-**Sem IDE:** dê dois cliques em `E-Brick/executar.bat` (Windows) ou rode `./E-Brick/executar.sh` (Linux/macOS).
-
-Quando aparecer `&Brick em execução`, abra **<http://localhost:7777>** no navegador.
-
-### 5. Entrar
+Entrar
 
 | Usuário | Senha | Acesso |
 |---|---|---|
@@ -181,27 +127,6 @@ Quando aparecer `&Brick em execução`, abra **<http://localhost:7777>** no nave
 | `vendedor` | `vendedor123` | Vendas, Clientes e consulta do Estoque |
 
 Os dados iniciais trazem produtos com estoque zero. Para vender, primeiro registre uma compra e confirme o recebimento na aba **Compras**.
-
-### Problemas comuns
-
-| Mensagem ou sintoma | O que fazer |
-|---|---|
-| `Falha ao conectar ao banco de dados` | Confira se o PostgreSQL está rodando, se o banco `ebrick` foi criado com o script e a senha em `ebrick.properties` |
-| `Falha ao iniciar o servidor na porta 7777` | Outro programa usa a porta: mude `servidor.porta` no `ebrick.properties` |
-| Eclipse: *Unbound classpath container JavaSE-17* | *Project → Properties → Java Build Path → Libraries*: escolha o JDK instalado |
-| Tela antiga depois de atualizar o código | Recarregue a página com `Ctrl + F5` |
-
----
-
-## Documentação
-
-| Documento | Arquivos |
-|---|---|
-| Diagrama Entidade-Relacionamento | [PDF](Documenta%C3%A7%C3%A3o/Diagrama%20ER/Diagrama_Ebrick.pdf) · [PNG](Documenta%C3%A7%C3%A3o/Diagrama%20ER/Diagrama_Ebrick.png) |
-| Dicionário de Dados | [Dicionário de Dados.md](Documenta%C3%A7%C3%A3o/Dicion%C3%A1rio%20de%20Dados.md) |
-| Diagrama de Classes | [Diagrama de Classes.png](Documenta%C3%A7%C3%A3o/Diagrama%20de%20Classes/Diagrama%20de%20Classes.png) |
-| Casos de Uso | [Compras](Documenta%C3%A7%C3%A3o/Caso%20de%20Uso/Modulo%20de%20Compras.png) · [Estoque](Documenta%C3%A7%C3%A3o/Caso%20de%20Uso/Modulo%20de%20Estoque.png) · [Vendas](Documenta%C3%A7%C3%A3o/Caso%20de%20Uso/Modulo%20de%20Vendas.png) |
-| Diagramas de Sequência | [Adição de produto](Documenta%C3%A7%C3%A3o/Sequ%C3%AAncia/Sequ%C3%AAncia%20Adi%C3%A7%C3%A3o%20Produto.png) · [Compra](Documenta%C3%A7%C3%A3o/Sequ%C3%AAncia/Sequ%C3%AAncia%20Compra.png) · [Venda](Documenta%C3%A7%C3%A3o/Sequ%C3%AAncia/Sequ%C3%AAncia%20Venda.png) |
 
 ---
 
