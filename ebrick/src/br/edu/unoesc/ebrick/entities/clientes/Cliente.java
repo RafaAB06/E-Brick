@@ -5,7 +5,7 @@ import org.json.JSONObject;
 import br.edu.unoesc.ebrick.entities.Identificador;
 import br.edu.unoesc.ebrick.http.Json;
 
-/** Dados comuns a pessoa física e jurídica. O documento fica nas subclasses. */
+/** Base comum de PF e PJ; o documento fica nas subclasses. */
 public abstract class Cliente extends Identificador {
 	private final String nome;
 	private final String telefone;
@@ -15,6 +15,7 @@ public abstract class Cliente extends Identificador {
 	private final String estado;
 	private final boolean ativo;
 
+	/** Preenche os campos base do cliente. */
 	protected Cliente(long id, String nome, String telefone, String email, String endereco, String cidade,
 			String estado, boolean ativo) {
 		super(id);
@@ -27,12 +28,13 @@ public abstract class Cliente extends Identificador {
 		this.ativo = ativo;
 	}
 
-	/** "PF" ou "PJ", como na coluna cliente.tipo_pessoa. */
+	/** Devolve "PF" ou "PJ". */
 	public abstract String getTipoPessoa();
 
-	/** CPF ou CNPJ, só dígitos. */
+	/** Devolve o documento só com dígitos. */
 	public abstract String getDocumento();
 
+	/** Gera o json base do cliente. */
 	@Override
 	public JSONObject toJsonObject() {
 		return Json.objeto()
@@ -49,30 +51,37 @@ public abstract class Cliente extends Identificador {
 				.fim();
 	}
 
+	/** Pega o nome. */
 	public String getNome() {
 		return nome;
 	}
 
+	/** Pega o telefone. */
 	public String getTelefone() {
 		return telefone;
 	}
 
+	/** Pega o email. */
 	public String getEmail() {
 		return email;
 	}
 
+	/** Pega o endereço. */
 	public String getEndereco() {
 		return endereco;
 	}
 
+	/** Pega a cidade. */
 	public String getCidade() {
 		return cidade;
 	}
 
+	/** Pega a UF. */
 	public String getEstado() {
 		return estado;
 	}
 
+	/** Diz se tá ativo. */
 	public boolean isAtivo() {
 		return ativo;
 	}

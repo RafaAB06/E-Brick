@@ -9,6 +9,9 @@ import org.json.JSONObject;
 import br.edu.unoesc.ebrick.entities.Identificador;
 import br.edu.unoesc.ebrick.http.Json;
 
+/**
+ * Representa um pagamento registrado em uma venda.
+ */
 public class Pagamento extends Identificador {
 	/** Valores aceitos pela coluna pagamento.forma_pagamento. */
 	public static final List<String> FORMAS = List.of("DINHEIRO", "PIX", "CARTAO_CREDITO", "CARTAO_DEBITO", "BOLETO");
@@ -17,6 +20,14 @@ public class Pagamento extends Identificador {
 	private final BigDecimal valor;
 	private final LocalDateTime dataPagamento;
 
+	/**
+	 * Cria um pagamento com forma, valor e data informados.
+	 *
+	 * @param id identificador do pagamento
+	 * @param formaPagamento forma de pagamento utilizada
+	 * @param valor valor pago
+	 * @param dataPagamento data e hora do pagamento
+	 */
 	public Pagamento(long id, String formaPagamento, BigDecimal valor, LocalDateTime dataPagamento) {
 		super(id);
 		this.formaPagamento = formaPagamento;
@@ -24,6 +35,11 @@ public class Pagamento extends Identificador {
 		this.dataPagamento = dataPagamento;
 	}
 
+	/**
+	 * Serializa o pagamento em {@link JSONObject}.
+	 *
+	 * @return representação JSON do pagamento
+	 */
 	@Override
 	public JSONObject toJsonObject() {
 		return Json.objeto()

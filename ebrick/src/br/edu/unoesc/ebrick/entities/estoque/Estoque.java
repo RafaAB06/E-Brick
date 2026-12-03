@@ -9,22 +9,19 @@ import java.util.Collection;
 import java.util.TreeSet;
 
 /**
- * Regras de estoque compartilhadas por vendas e compras.
- *
- * O estoque é calculado pela view vw_estoque (compras recebidas menos vendas
- * abertas/finalizadas). Operações que DIMINUEM o estoque (nova venda,
- * cancelar compra já recebida) travam os produtos envolvidos até o fim da
- * transação, para duas pessoas não venderem a última unidade ao mesmo tempo.
+ * Regras de estoque pra venda e compra, com trava de transação pra não atropelar saldo.
  */
 public final class Estoque {
 	private Estoque() {}
 
-	/** Classe da trava consultiva do PostgreSQL usada para produtos. */
 	private static final int TRAVA_PRODUTO = 1;
 
 	/**
-	 * Trava os produtos até o commit/rollback. Sempre em ordem crescente de id,
-	 * assim duas transações nunca esperam uma pela outra em ordem trocada.
+	 * Trava os ids de produto em ordem crescente até o fim da transação.
+	 *
+	 * @param conn conexão aberta
+	 * @param idsProdutos ids dos produtos pra travar
+	 * @throws SQLException se der ruim no banco
 	 */
 	public static void travar(Connection conn, Collection<Long> idsProdutos) throws SQLException {
 		try (PreparedStatement st = conn.prepareStatement("SELECT pg_advisory_xact_lock(?, ?)")) {
@@ -36,7 +33,14 @@ public final class Estoque {
 		}
 	}
 
-	/** Quantidade em estoque agora (null se o produto não existe). */
+	/**
+	 * Busca a quantidade atual do produto no estoque.
+	 *
+	 * @param conn conexão aberta
+	 * @param idProduto id do produto
+	 * @return saldo atual, ou {@code null} se não achar
+	 * @throws SQLException se der ruim no banco
+	 */
 	public static BigDecimal quantidade(Connection conn, long idProduto) throws SQLException {
 		try (PreparedStatement st = conn.prepareStatement("SELECT qtd_estoque FROM vw_estoque WHERE id_produto = ?")) {
 			st.setLong(1, idProduto);

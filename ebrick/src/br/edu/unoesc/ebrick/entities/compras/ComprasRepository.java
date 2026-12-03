@@ -19,15 +19,16 @@ import br.edu.unoesc.ebrick.sql.SqlConnection;
 import br.edu.unoesc.ebrick.sql.Transacao;
 
 /**
- * Compras a fornecedores.
- *
- * Fluxo: ABERTA (pedido feito, pode ser editada) -> RECEBIDA (mercadoria
- * chegou: entra no estoque) ou CANCELADA. Uma compra recebida também pode ser
- * cancelada (estorno), desde que o estoque ainda tenha o que ela trouxe.
+ * Acesso a compras no banco e controle do fluxo aberta, recebida e cancelada.
  */
 public final class ComprasRepository {
 	private static final ComprasRepository instancia = new ComprasRepository();
 
+	/**
+	 * Pega a instância.
+	 *
+	 * @return instância do repositório
+	 */
 	public static ComprasRepository getInstancia() {
 		return instancia;
 	}
@@ -36,7 +37,6 @@ public final class ComprasRepository {
 
 	private static final int MAXIMO_OBSERVACAO = 1000;
 
-	/** Total igual ao da vw_compras: soma de (quantidade x valor unitário - desconto). */
 	private static final String SELECT = """
 			SELECT c.id_compra, c.id_fornecedor, f.razao_social AS fornecedor, f.nome_fantasia, f.cnpj,
 			       u.login AS usuario, c.data_compra, c.status, c.observacao,
@@ -68,6 +68,17 @@ public final class ComprasRepository {
 
 	private static final Set<String> SITUACOES = Set.of(Compra.ABERTA, Compra.RECEBIDA, Compra.CANCELADA);
 
+	/**
+	 * Lista compras filtradas por busca e status.
+	 *
+	 * @param pesquisa termo de busca
+	 * @param status status filtrado ou vazio
+	 * @param ordem ordenação escolhida
+	 * @param inicio offset inicial
+	 * @param qtd limite de registros
+	 * @return lista de compras
+	 * @throws SQLException se der ruim no banco
+	 */
 	public List<Compra> listar(String pesquisa, String status, String ordem, int inicio, int qtd) throws SQLException {
 		StringBuilder sql = new StringBuilder(SELECT).append(" WHERE TRUE");
 		boolean filtrarStatus = SITUACOES.contains(status);
@@ -101,7 +112,13 @@ public final class ComprasRepository {
 		}
 	}
 
-	/** Compra com os itens (detalhe). */
+	/**
+	 * Busca a compra completa com os itens.
+	 *
+	 * @param id id da compra
+	 * @return compra com itens
+	 * @throws SQLException se der ruim no banco
+	 */
 	public Compra obter(long id) throws SQLException {
 		try (Connection conn = SqlConnection.getConnection()) {
 			Compra compra;
@@ -136,7 +153,16 @@ public final class ComprasRepository {
 		return itens;
 	}
 
-	/** Registra uma compra ABERTA com os itens. Devolve o número da compra. */
+	/**
+	 * Cria uma compra aberta com os itens e devolve o id.
+	 *
+	 * @param idFornecedor id do fornecedor
+	 * @param idUsuario id do usuário
+	 * @param observacao observação opcional
+	 * @param itens itens da compra
+	 * @return id da compra criada
+	 * @throws SQLException se der ruim no banco
+	 */
 	public long criar(long idFornecedor, long idUsuario, String observacao, List<ItemCompra> itens) throws SQLException {
 		validarObservacao(observacao);
 		return Transacao.executar(conn -> {
@@ -159,7 +185,15 @@ public final class ComprasRepository {
 		});
 	}
 
-	/** Troca fornecedor, observação e itens de uma compra que ainda está ABERTA. */
+	/**
+	 * Atualiza fornecedor, observação e itens de compra ainda aberta.
+	 *
+	 * @param idCompra id da compra
+	 * @param idFornecedor novo fornecedor
+	 * @param observacao nova observação
+	 * @param itens novos itens
+	 * @throws SQLException se der ruim no banco
+	 */
 	public void atualizar(long idCompra, long idFornecedor, String observacao, List<ItemCompra> itens) throws SQLException {
 		validarObservacao(observacao);
 		Transacao.executar(conn -> {
@@ -187,7 +221,12 @@ public final class ComprasRepository {
 		});
 	}
 
-	/** Confirma o recebimento (sp_receber_compra): os itens entram no estoque. */
+	/**
+	 * Marca a compra como recebida e joga os itens no estoque.
+	 *
+	 * @param idCompra id da compra
+	 * @throws SQLException se der ruim no banco
+	 */
 	public void receber(long idCompra) throws SQLException {
 		Transacao.executar(conn -> {
 			String status = travarCompra(conn, idCompra);
@@ -203,8 +242,10 @@ public final class ComprasRepository {
 	}
 
 	/**
-	 * Cancela a compra. Se ela já tinha sido recebida, os itens saem do
-	 * estoque; isso só é permitido se o estoque atual ainda os tiver.
+	 * Cancela a compra e estorna do estoque se já tinha sido recebida.
+	 *
+	 * @param idCompra id da compra
+	 * @throws SQLException se der ruim no banco
 	 */
 	public void cancelar(long idCompra) throws SQLException {
 		Transacao.executar(conn -> {
@@ -236,9 +277,6 @@ public final class ComprasRepository {
 		});
 	}
 
-	/* ---- apoio ---- */
-
-	/** Trava a compra até o fim da transação e devolve a situação atual. */
 	private static String travarCompra(Connection conn, long idCompra) throws SQLException {
 		try (PreparedStatement st = conn.prepareStatement("SELECT status FROM compra WHERE id_compra = ? FOR UPDATE")) {
 			st.setLong(1, idCompra);
@@ -259,7 +297,6 @@ public final class ComprasRepository {
 		}
 	}
 
-	/** Todos os produtos existem e estão ativos. */
 	private static void validarProdutos(Connection conn, List<ItemCompra> itens) throws SQLException {
 		Long[] ids = itens.stream().map(ItemCompra::getIdProduto).toArray(Long[]::new);
 		Map<Long, Boolean> ativos = new HashMap<>();

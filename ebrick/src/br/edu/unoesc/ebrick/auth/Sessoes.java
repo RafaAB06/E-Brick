@@ -8,15 +8,22 @@ import java.util.concurrent.ConcurrentHashMap;
 import br.edu.unoesc.ebrick.auth.entities.Sessao;
 import br.edu.unoesc.ebrick.auth.entities.Usuario;
 
-/** Sessões ativas, guardadas em memória (reiniciar o servidor desloga todos). */
+/**
+ * Controle de sessões em memória. Reiniciou, caiu tudo.
+ */
 public final class Sessoes {
 	private static final Sessoes instancia = new Sessoes();
 
+	/**
+	 * Devolve a instância única.
+	 *
+	 * @return instância de {@code Sessoes}
+	 */
 	public static Sessoes getInstancia() {
 		return instancia;
 	}
 
-	/** 30 minutos sem uso. */
+	/** Tempo máximo de sessão inativa em milissegundos (30 min). */
 	public static final long TEMPO_SESSAO = 30L * 60 * 1000;
 	private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -24,6 +31,12 @@ public final class Sessoes {
 
 	private Sessoes() {}
 
+	/**
+	 * Gera um token e abre uma sessão pro usuário.
+	 *
+	 * @param usuario usuário que logou
+	 * @return token da sessão criada
+	 */
 	public String criarSessao(Usuario usuario) {
 		removerExpiradas();
 
@@ -37,7 +50,12 @@ public final class Sessoes {
 		return token;
 	}
 
-	/** Usuário dono do token, ou null se a sessão não existe ou expirou. Renova o prazo. */
+	/**
+	 * Busca o usuário pelo token e renova o tempo da sessão.
+	 *
+	 * @param token token da sessão
+	 * @return usuário logado, ou {@code null} se não existir ou já era
+	 */
 	public Usuario getUsuarioPorToken(String token) {
 		if (token == null) return null;
 
@@ -51,17 +69,30 @@ public final class Sessoes {
 		return sessao.getUsuario();
 	}
 
+	/**
+	 * Diz se o token ainda vale.
+	 *
+	 * @param token token da sessão
+	 * @return {@code true} se ativa
+	 */
 	public boolean sessaoValida(String token) {
 		return getUsuarioPorToken(token) != null;
 	}
 
+	/**
+	 * Mata uma sessão específica.
+	 *
+	 * @param token token da sessão
+	 */
 	public void invalidarSessao(String token) {
 		if (token != null) sessaoPorToken.remove(token);
 	}
 
 	/**
-	 * Desloga um usuário de todos os navegadores, exceto a sessão {@code manter}.
-	 * Usado quando as permissões ou a senha dele mudam.
+	 * Derruba as outras sessões do usuário, menos a {@code manter}.
+	 *
+	 * @param idUsuario id do usuário
+	 * @param manter token que fica vivo, ou {@code null} pra derrubar todas
 	 */
 	public void invalidarUsuario(long idUsuario, String manter) {
 		sessaoPorToken.values().removeIf(s ->

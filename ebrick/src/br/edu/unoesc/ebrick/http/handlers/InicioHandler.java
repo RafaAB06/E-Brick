@@ -17,14 +17,24 @@ import br.edu.unoesc.ebrick.http.Resposta;
 import br.edu.unoesc.ebrick.sql.SqlErrors;
 
 /**
- * Página inicial (qualquer usuário logado).
- * POST /inicio/resumo devolve os números do painel.
+ * Handler da página inicial e do resumo do painel em {@code POST /inicio/resumo}.
  */
 public class InicioHandler extends HandlerAutenticado {
+
+	/**
+	 * Cria o handler para a rota {@code /inicio}.
+	 */
 	public InicioHandler() {
 		super("/inicio");
 	}
 
+	/**
+	 * Retorna o resumo em {@code POST /inicio/resumo} ou delega ao {@link HandlerAutenticado}.
+	 *
+	 * @param exchange troca HTTP da requisição
+	 * @param usuario usuário autenticado
+	 * @throws Exception se ocorrer erro de banco ou de envio da resposta
+	 */
 	@Override
 	protected void tratarAutenticado(HttpExchange exchange, Usuario usuario) throws Exception {
 		if (HttpUtils.isPost(exchange) && exchange.getRequestURI().getPath().equals("/inicio/resumo")) {
@@ -40,21 +50,36 @@ public class InicioHandler extends HandlerAutenticado {
 		}
 	}
 
+	/**
+	 * Redireciona {@code GET} sem página específica para {@link HttpUtils#PAGINA_INICIO}.
+	 *
+	 * @param exchange troca HTTP da requisição
+	 * @throws java.io.IOException se falhar ao alterar o cabeçalho de localização
+	 */
 	@Override
 	protected void handleGetSemPagina(HttpExchange exchange) throws java.io.IOException {
 		HttpUtils.mudarLocation(exchange, HttpUtils.PAGINA_INICIO);
 	}
 
 	/**
-	 * GET /sessao: quem está logado, as abas que pode abrir e os códigos de
-	 * permissão (a tela esconde botões de ações não permitidas; o servidor
-	 * confere de novo em cada ação).
+	 * Retorna em {@code GET /sessao} os dados do usuário, abas permitidas e permissões.
 	 */
 	public static class SessaoHandler extends HandlerAutenticado {
+
+		/**
+		 * Cria o handler para a rota {@code /sessao}.
+		 */
 		public SessaoHandler() {
 			super("/sessao");
 		}
 
+		/**
+		 * Responde com os dados da sessão em {@code GET} ou retorna método inválido.
+		 *
+		 * @param exchange troca HTTP da requisição
+		 * @param usuario usuário autenticado
+		 * @throws Exception se falhar ao montar ou enviar a resposta JSON
+		 */
 		@Override
 		protected void tratarAutenticado(HttpExchange exchange, Usuario usuario) throws Exception {
 			if (!HttpUtils.isGet(exchange)) {

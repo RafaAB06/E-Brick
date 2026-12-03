@@ -7,13 +7,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /**
- * Configuração do sistema. Ordem de prioridade (o primeiro que existir vale):
- * <ol>
- *   <li>variável de ambiente (ex.: {@code EBRICK_DB_SENHA});</li>
- *   <li>arquivo {@code ebrick.properties} na pasta em que o sistema é executado;</li>
- *   <li>valor padrão.</li>
- * </ol>
- * Assim cada máquina ajusta usuário e senha do banco sem mexer no código.
+ * Carrega configuração pegando primeiro variável de ambiente, depois {@code ebrick.properties}, senão o padrão.
  */
 public final class Configuracao {
 	public static final String ARQUIVO = "ebrick.properties";
@@ -21,6 +15,9 @@ public final class Configuracao {
 	private final Properties arquivo = new Properties();
 	private final boolean arquivoEncontrado;
 
+	/**
+	 * Lê {@code ebrick.properties} da pasta atual, se existir.
+	 */
 	public Configuracao() {
 		Path caminho = Path.of(ARQUIVO);
 		boolean encontrado = false;
@@ -36,26 +33,56 @@ public final class Configuracao {
 		arquivoEncontrado = encontrado;
 	}
 
+	/**
+	 * Diz se o arquivo de config foi achado e lido.
+	 *
+	 * @return {@code true} se leu o arquivo
+	 */
 	public boolean isArquivoEncontrado() {
 		return arquivoEncontrado;
 	}
 
+	/**
+	 * Pega a URL do banco.
+	 *
+	 * @return URL JDBC
+	 */
 	public String getUrlBanco() {
 		return valor("EBRICK_DB_URL", "db.url", "jdbc:postgresql://localhost:5432/ebrick");
 	}
 
+	/**
+	 * Pega o usuário do banco.
+	 *
+	 * @return usuário do banco
+	 */
 	public String getUsuarioBanco() {
 		return valor("EBRICK_DB_USUARIO", "db.usuario", "postgres");
 	}
 
+	/**
+	 * Pega a senha do banco.
+	 *
+	 * @return senha do banco
+	 */
 	public String getSenhaBanco() {
 		return valor("EBRICK_DB_SENHA", "db.senha", "postgres");
 	}
 
+	/**
+	 * Pega a porta do servidor.
+	 *
+	 * @return porta configurada
+	 */
 	public int getPorta() {
 		return inteiro("EBRICK_PORTA", "servidor.porta", 7777);
 	}
 
+	/**
+	 * Pega o limite de conexões do banco.
+	 *
+	 * @return número de conexões
+	 */
 	public int getConexoesBanco() {
 		return inteiro("EBRICK_DB_CONEXOES", "db.conexoes", 10);
 	}

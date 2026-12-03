@@ -15,9 +15,11 @@ import br.edu.unoesc.ebrick.sql.Sql;
 import br.edu.unoesc.ebrick.sql.SqlConnection;
 import br.edu.unoesc.ebrick.sql.SqlErrors;
 
+/** Acesso a produtos e categorias no banco. */
 public final class ProdutoRepository {
 	private static final ProdutoRepository instancia = new ProdutoRepository();
 
+	/** Devolve a instância. */
 	public static ProdutoRepository getInstancia() {
 		return instancia;
 	}
@@ -53,7 +55,7 @@ public final class ProdutoRepository {
 			"inativos", " AND NOT p.ativo",
 			"repor", " AND p.ativo AND e.abaixo_minimo");
 
-	/** Listagem da aba Estoque. */
+	/** Lista produtos filtrados pra tela de estoque. */
 	public List<Produto> listar(String pesquisa, String situacao, String ordem, int inicio, int qtd) throws SQLException {
 		StringBuilder sql = new StringBuilder(SELECT).append(" WHERE TRUE");
 		if (!pesquisa.isBlank()) sql.append(" ").append(BUSCA);
@@ -81,10 +83,7 @@ public final class ProdutoRepository {
 		}
 	}
 
-	/**
-	 * Produtos ativos para escolher numa venda ou compra. Código idêntico ao
-	 * digitado vem primeiro. Inclui o último custo pago (sugestão na compra).
-	 */
+	/** Busca produtos ativos pra venda/compra, puxando código exato primeiro e último custo. */
 	public List<JSONObject> selecionar(String pesquisa, int qtd) throws SQLException {
 		String sql = SELECT.replace("e.qtd_estoque\n", """
 				e.qtd_estoque,
@@ -122,6 +121,7 @@ public final class ProdutoRepository {
 		}
 	}
 
+	/** Insere um produto e devolve o id. */
 	public long inserir(Produto produto) throws SQLException {
 		String sql = """
 				INSERT INTO produto (codigo, nome, descricao, id_categoria, id_unidade, preco_venda, estoque_minimo, ativo)
@@ -140,6 +140,7 @@ public final class ProdutoRepository {
 		}
 	}
 
+	/** Atualiza um produto existente. */
 	public void atualizar(Produto produto) throws SQLException {
 		String sql = """
 				UPDATE produto
@@ -157,6 +158,7 @@ public final class ProdutoRepository {
 		}
 	}
 
+	/** Exclui o produto se não tiver em compra ou venda. */
 	public void excluir(long id) throws SQLException {
 		try (Connection conn = SqlConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement("DELETE FROM produto WHERE id_produto = ?")) {
@@ -171,6 +173,7 @@ public final class ProdutoRepository {
 		}
 	}
 
+	/** Lista as categorias em ordem de nome. */
 	public List<Categoria> getCategorias() throws SQLException {
 		List<Categoria> categorias = new ArrayList<>();
 		try (Connection conn = SqlConnection.getConnection();
@@ -183,6 +186,7 @@ public final class ProdutoRepository {
 		return categorias;
 	}
 
+	/** Lista as unidades de medida em ordem de descrição. */
 	public List<UnidadeMedida> getUnidadesMedida() throws SQLException {
 		List<UnidadeMedida> unidades = new ArrayList<>();
 		try (Connection conn = SqlConnection.getConnection();
@@ -195,9 +199,7 @@ public final class ProdutoRepository {
 		return unidades;
 	}
 
-	/* ---- Categorias (RF02) ---- */
-
-	/** Categorias com a quantidade de produtos de cada uma. */
+	/** Lista categorias junto com quantos produtos cada uma tem. */
 	public List<JSONObject> listarCategorias() throws SQLException {
 		String sql = """
 				SELECT c.id_categoria, c.nome, c.descricao, COUNT(p.id_produto) AS qtd_produtos
@@ -219,6 +221,7 @@ public final class ProdutoRepository {
 		return categorias;
 	}
 
+	/** Insere uma categoria e devolve o id. */
 	public long inserirCategoria(Categoria categoria) throws SQLException {
 		try (Connection conn = SqlConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement(
@@ -232,6 +235,7 @@ public final class ProdutoRepository {
 		}
 	}
 
+	/** Atualiza uma categoria existente. */
 	public void atualizarCategoria(Categoria categoria) throws SQLException {
 		try (Connection conn = SqlConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement(
@@ -243,6 +247,7 @@ public final class ProdutoRepository {
 		}
 	}
 
+	/** Apaga a categoria se não tiver produto vinculado. */
 	public void excluirCategoria(long id) throws SQLException {
 		try (Connection conn = SqlConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement("DELETE FROM categoria WHERE id_categoria = ?")) {

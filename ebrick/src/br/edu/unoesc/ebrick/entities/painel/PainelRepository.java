@@ -18,10 +18,17 @@ import br.edu.unoesc.ebrick.entities.vendas.VendasRepository;
 import br.edu.unoesc.ebrick.http.Json;
 import br.edu.unoesc.ebrick.sql.SqlConnection;
 
-/** Números da página inicial, calculados no banco. Cada bloco só vem se o usuário tem a aba. */
+/**
+ * Monta os dados da tela inicial conforme as abas que o usuário pode ver.
+ */
 public final class PainelRepository {
 	private static final PainelRepository instancia = new PainelRepository();
 
+	/**
+	 * Devolve a instância.
+	 *
+	 * @return instância do repositório
+	 */
 	public static PainelRepository getInstancia() {
 		return instancia;
 	}
@@ -30,6 +37,13 @@ public final class PainelRepository {
 
 	private static final int ITENS_POR_BLOCO = 8;
 
+	/**
+	 * Monta o json de resumo do painel.
+	 *
+	 * @param usuario usuário logado
+	 * @return json com os blocos liberados
+	 * @throws SQLException se falhar no banco
+	 */
 	public JSONObject resumo(Usuario usuario) throws SQLException {
 		Json json = Json.objeto();
 		try (Connection conn = SqlConnection.getConnection()) {
@@ -40,7 +54,6 @@ public final class PainelRepository {
 		return json.fim();
 	}
 
-	/** Produtos ativos no estoque mínimo ou abaixo (RF14), os mais críticos primeiro. */
 	private static JSONObject reposicao(Connection conn) throws SQLException {
 		String sql = """
 				SELECT e.id_produto, e.codigo, e.produto, e.unidade, e.qtd_estoque, e.estoque_minimo,

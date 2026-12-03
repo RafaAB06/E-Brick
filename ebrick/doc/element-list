@@ -1,0 +1,17 @@
+br.edu.unoesc.ebrick.auth
+br.edu.unoesc.ebrick.auth.entities
+br.edu.unoesc.ebrick.config
+br.edu.unoesc.ebrick.entities
+br.edu.unoesc.ebrick.entities.clientes
+br.edu.unoesc.ebrick.entities.compras
+br.edu.unoesc.ebrick.entities.estoque
+br.edu.unoesc.ebrick.entities.fornecedores
+br.edu.unoesc.ebrick.entities.painel
+br.edu.unoesc.ebrick.entities.produtos
+br.edu.unoesc.ebrick.entities.usuarios
+br.edu.unoesc.ebrick.entities.vendas
+br.edu.unoesc.ebrick.http
+br.edu.unoesc.ebrick.http.handlers
+br.edu.unoesc.ebrick.main
+br.edu.unoesc.ebrick.sql
+br.edu.unoesc.ebrick.validator

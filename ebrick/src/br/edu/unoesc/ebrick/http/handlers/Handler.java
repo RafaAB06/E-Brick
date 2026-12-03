@@ -10,21 +10,34 @@ import br.edu.unoesc.ebrick.http.HttpUtils;
 import br.edu.unoesc.ebrick.http.Resposta;
 
 /**
- * Base de todos os handlers. Garante que toda requisição recebe resposta:
- * se algo der errado no meio, o navegador recebe a mensagem de erro em vez de
- * ficar esperando até estourar o tempo.
+ * Handler base que garante uma resposta HTTP para toda requisição e centraliza o tratamento de erros.
  */
 public abstract class Handler implements HttpHandler {
 	private final String requestURI;
 
+	/**
+	 * Cria o handler associado à URI informada.
+	 *
+	 * @param requestURI URI base do handler
+	 */
 	protected Handler(String requestURI) {
 		this.requestURI = requestURI;
 	}
 
+	/**
+	 * Retorna a URI base do handler.
+	 *
+	 * @return URI configurada
+	 */
 	public String getRequestURI() {
 		return requestURI;
 	}
 
+	/**
+	 * Executa {@link #tratar(HttpExchange)}, trata exceções e fecha a troca HTTP ao finalizar.
+	 *
+	 * @param exchange troca HTTP da requisição
+	 */
 	@Override
 	public final void handle(HttpExchange exchange) {
 		try {
@@ -43,8 +56,20 @@ public abstract class Handler implements HttpHandler {
 		}
 	}
 
+	/**
+	 * Processa a lógica específica da requisição.
+	 *
+	 * @param exchange troca HTTP da requisição
+	 * @throws Exception se ocorrer erro durante o processamento
+	 */
 	protected abstract void tratar(HttpExchange exchange) throws Exception;
 
+	/**
+	 * Envia a resposta de erro caso a resposta ainda não tenha sido iniciada.
+	 *
+	 * @param exchange troca HTTP da requisição
+	 * @param resposta resposta de erro a ser enviada
+	 */
 	private static void responderErro(HttpExchange exchange, Resposta resposta) {
 		if (exchange.getResponseCode() != -1) return; // a resposta já tinha começado
 		try {

@@ -7,6 +7,9 @@ import org.json.JSONObject;
 import br.edu.unoesc.ebrick.entities.Identificador;
 import br.edu.unoesc.ebrick.http.Json;
 
+/**
+ * Produto do estoque.
+ */
 public class Produto extends Identificador {
 	private final String codigo;
 	private final String nome;
@@ -17,10 +20,23 @@ public class Produto extends Identificador {
 
 	private final BigDecimal precoVenda;
 	private final BigDecimal estoqueMinimo;
-	/** Calculado pela vw_estoque; null quando o produto ainda não foi salvo. */
 	private final BigDecimal qtdEstoque;
 	private final boolean ativo;
 
+	/**
+	 * Monta o produto com os dados básicos e de estoque.
+	 *
+	 * @param id id do produto
+	 * @param codigo código de identificação
+	 * @param nome nome do produto
+	 * @param descricao descrição opcional
+	 * @param categoria categoria vinculada
+	 * @param unidade unidade de medida
+	 * @param precoVenda preço de venda
+	 * @param estoqueMinimo estoque mínimo pra alerta
+	 * @param qtdEstoque saldo atual em estoque (pode ser nulo antes de salvar)
+	 * @param ativo se tá ativo
+	 */
 	public Produto(long id, String codigo, String nome, String descricao, Identificador categoria, Identificador unidade,
 			BigDecimal precoVenda, BigDecimal estoqueMinimo, BigDecimal qtdEstoque, boolean ativo) {
 		super(id);
@@ -35,42 +51,92 @@ public class Produto extends Identificador {
 		this.ativo = ativo;
 	}
 
+	/**
+	 * Pega o código.
+	 *
+	 * @return código do produto
+	 */
 	public String getCodigo() {
 		return codigo;
 	}
 
+	/**
+	 * Pega o nome.
+	 *
+	 * @return nome do produto
+	 */
 	public String getNome() {
 		return nome;
 	}
 
+	/**
+	 * Pega a descrição.
+	 *
+	 * @return descrição do produto
+	 */
 	public String getDescricao() {
 		return descricao;
 	}
 
+	/**
+	 * Pega a categoria.
+	 *
+	 * @return categoria vinculada
+	 */
 	public Identificador getCategoria() {
 		return categoria;
 	}
 
+	/**
+	 * Pega a unidade de medida.
+	 *
+	 * @return unidade vinculada
+	 */
 	public Identificador getUnidade() {
 		return unidade;
 	}
 
+	/**
+	 * Pega o preço de venda.
+	 *
+	 * @return preço de venda
+	 */
 	public BigDecimal getPrecoVenda() {
 		return precoVenda;
 	}
 
+	/**
+	 * Pega o estoque mínimo.
+	 *
+	 * @return estoque mínimo
+	 */
 	public BigDecimal getEstoqueMinimo() {
 		return estoqueMinimo;
 	}
 
+	/**
+	 * Pega a quantidade em estoque.
+	 *
+	 * @return quantidade em estoque ou nulo
+	 */
 	public BigDecimal getQtdEstoque() {
 		return qtdEstoque;
 	}
 
+	/**
+	 * Diz se o produto tá ativo.
+	 *
+	 * @return {@code true} se ativo
+	 */
 	public boolean isAtivo() {
 		return ativo;
 	}
 
+	/**
+	 * Gera o json do produto.
+	 *
+	 * @return objeto json
+	 */
 	@Override
 	public JSONObject toJsonObject() {
 		return Json.objeto()

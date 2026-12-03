@@ -14,9 +14,11 @@ import br.edu.unoesc.ebrick.sql.SqlConnection;
 import br.edu.unoesc.ebrick.sql.SqlErrors;
 import br.edu.unoesc.ebrick.sql.Transacao;
 
+/** Acesso a clientes no banco. */
 public final class ClienteRepository {
 	private static final ClienteRepository instancia = new ClienteRepository();
 
+	/** Devolve a instância. */
 	public static ClienteRepository getInstancia() {
 		return instancia;
 	}
@@ -43,11 +45,12 @@ public final class ClienteRepository {
 			"pj", "c.tipo_pessoa DESC, c.nome",
 			"ativo", "c.ativo DESC, c.nome");
 
+	/** Lista clientes filtrados e paginados. */
 	public List<Cliente> listar(String pesquisa, String ordem, int inicio, int qtd) throws SQLException {
 		return consultar(pesquisa, false, Sql.ordem(ordem, ORDENS, ORDENS.get("nome")), inicio, Sql.limitar(qtd));
 	}
 
-	/** Clientes ativos para escolher numa venda. */
+	/** Busca clientes ativos pra jogar numa venda. */
 	public List<Cliente> selecionar(String pesquisa, int qtd) throws SQLException {
 		return consultar(pesquisa, true, ORDENS.get("nome"), 0, Math.min(Math.max(qtd, 1), 50));
 	}
@@ -79,7 +82,7 @@ public final class ClienteRepository {
 		}
 	}
 
-	/** Cadastra cliente e documento juntos pela procedure sp_cadastrar_cliente. */
+	/** Cadastra cliente e documento pela sp_cadastrar_cliente. */
 	public long inserir(Cliente cliente) throws SQLException {
 		String sql = "CALL sp_cadastrar_cliente(?, ?, ?, ?, ?, ?, ?, CAST(? AS CHAR(2)), NULL)";
 		try (Connection conn = SqlConnection.getConnection();
@@ -100,7 +103,7 @@ public final class ClienteRepository {
 		}
 	}
 
-	/** Atualiza dados e documento. O tipo (PF/PJ) não muda depois do cadastro. */
+	/** Atualiza dados e documento; não deixa trocar PF/PJ depois. */
 	public void atualizar(Cliente cliente) throws SQLException {
 		Transacao.executar(conn -> {
 			String sql = """
@@ -150,6 +153,7 @@ public final class ClienteRepository {
 		});
 	}
 
+	/** Apaga cliente e o registro PF/PJ; barra se tiver venda. */
 	public void excluir(long id) throws SQLException {
 		try {
 			Transacao.executar(conn -> {

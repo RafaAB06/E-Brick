@@ -9,7 +9,9 @@ import br.edu.unoesc.ebrick.entities.Identificador;
 import br.edu.unoesc.ebrick.entities.produtos.UnidadeMedida;
 import br.edu.unoesc.ebrick.http.Json;
 
-/** Produto de uma compra. Subtotal = quantidade x valor unitário - desconto. */
+/**
+ * Item de compra; subtotal é quantidade vezes valor unitário menos desconto.
+ */
 public class ItemCompra extends Identificador {
 	private final long idProduto;
 	private final String codigo;
@@ -19,6 +21,18 @@ public class ItemCompra extends Identificador {
 	private final BigDecimal valorUnitario;
 	private final BigDecimal desconto;
 
+	/**
+	 * Monta o item com todos os campos.
+	 *
+	 * @param id id do item
+	 * @param idProduto id do produto
+	 * @param codigo código do produto
+	 * @param produto nome do produto
+	 * @param unidade sigla da unidade
+	 * @param quantidade quantidade comprada
+	 * @param valorUnitario preço unitário
+	 * @param desconto desconto aplicado
+	 */
 	public ItemCompra(long id, long idProduto, String codigo, String produto, String unidade,
 			BigDecimal quantidade, BigDecimal valorUnitario, BigDecimal desconto) {
 		super(id);
@@ -31,39 +45,86 @@ public class ItemCompra extends Identificador {
 		this.desconto = desconto;
 	}
 
-	/** Item novo vindo da tela (ainda sem id e sem os dados do produto). */
+	/**
+	 * Monta item novo vindo da tela, sem id nem dados do produto.
+	 *
+	 * @param idProduto id do produto
+	 * @param quantidade quantidade comprada
+	 * @param valorUnitario preço unitário
+	 * @param desconto desconto aplicado
+	 */
 	public ItemCompra(long idProduto, BigDecimal quantidade, BigDecimal valorUnitario, BigDecimal desconto) {
 		this(0, idProduto, null, null, null, quantidade, valorUnitario, desconto);
 	}
 
+	/**
+	 * Pega o id do produto.
+	 *
+	 * @return id do produto
+	 */
 	public long getIdProduto() {
 		return idProduto;
 	}
 
+	/**
+	 * Pega o nome do produto.
+	 *
+	 * @return nome do produto
+	 */
 	public String getProduto() {
 		return produto;
 	}
 
+	/**
+	 * Pega a unidade de medida.
+	 *
+	 * @return sigla da unidade
+	 */
 	public String getUnidade() {
 		return unidade;
 	}
 
+	/**
+	 * Pega a quantidade.
+	 *
+	 * @return quantidade comprada
+	 */
 	public BigDecimal getQuantidade() {
 		return quantidade;
 	}
 
+	/**
+	 * Pega o valor unitário.
+	 *
+	 * @return valor unitário
+	 */
 	public BigDecimal getValorUnitario() {
 		return valorUnitario;
 	}
 
+	/**
+	 * Pega o desconto.
+	 *
+	 * @return valor do desconto
+	 */
 	public BigDecimal getDesconto() {
 		return desconto;
 	}
 
+	/**
+	 * Calcula o subtotal do item.
+	 *
+	 * @return subtotal sem arredondamento final
+	 */
 	public BigDecimal getSubtotal() {
 		return quantidade.multiply(valorUnitario).subtract(desconto);
 	}
 
+	/**
+	 * Gera o json do item.
+	 *
+	 * @return objeto json
+	 */
 	@Override
 	public JSONObject toJsonObject() {
 		return Json.objeto()

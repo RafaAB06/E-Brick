@@ -10,7 +10,9 @@ import java.util.List;
 import br.edu.unoesc.ebrick.auth.entities.Permissao;
 import br.edu.unoesc.ebrick.sql.SqlConnection;
 
-/** Códigos das permissões cadastradas na tabela {@code permissao} (ver ebrick.sql). */
+/**
+ * Constantes de permissão do sistema (bate com {@code ebrick.sql}).
+ */
 public final class Permissoes {
 	private Permissoes() {}
 
@@ -29,7 +31,12 @@ public final class Permissoes {
 	public static final String GERENCIAR_USUARIOS = "GERENCIAR_USUARIOS";
 	public static final String GERENCIAR_PERMISSOES = "GERENCIAR_PERMISSOES";
 
-	/** Todas as permissões do banco, em ordem alfabética do nome. */
+	/**
+	 * Puxa as permissões do banco ordenadas por nome.
+	 *
+	 * @return lista de permissões
+	 * @throws SQLException se der ruim no banco
+	 */
 	public static List<Permissao> todas() throws SQLException {
 		List<Permissao> permissoes = new ArrayList<>();
 		String sql = "SELECT id, nome FROM permissao ORDER BY nome";

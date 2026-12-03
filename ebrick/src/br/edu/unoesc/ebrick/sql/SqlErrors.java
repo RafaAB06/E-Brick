@@ -10,10 +10,7 @@ import org.postgresql.util.ServerErrorMessage;
 import br.edu.unoesc.ebrick.http.ErroRequisicao;
 
 /**
- * Traduz erros do PostgreSQL em mensagens para o usuário.
- *
- * Os textos dependem do nome das constraints (definidos em ebrick.sql), não
- * do texto do erro, que muda conforme o idioma da instalação do PostgreSQL.
+ * Traduz erro de SQL do PostgreSQL em mensagem legível de requisição.
  */
 public final class SqlErrors {
 	private SqlErrors() {}
@@ -49,19 +46,28 @@ public final class SqlErrors {
 			Map.entry("produto_estoque_minimo_check", "O estoque mínimo não pode ser negativo."),
 			Map.entry("pagamento_valor_check", "O valor do pagamento deve ser maior que zero."));
 
-	/** Erro de registro em uso (chave estrangeira) ao excluir. */
+	/**
+	 * Diz se a exceção é violação de chave estrangeira.
+	 *
+	 * @param e exceção SQL
+	 * @return {@code true} se for violação de chave estrangeira
+	 */
 	public static boolean emUso(SQLException e) {
 		return FOREIGN_KEY_VIOLATION.equals(e.getSQLState());
 	}
 
-	/** Converte qualquer SQLException em um erro com código HTTP e mensagem amigável. */
+	/**
+	 * Converte exceção SQL em erro HTTP com mensagem pro usuário.
+	 *
+	 * @param e exceção SQL
+	 * @return erro de requisição traduzido
+	 */
 	public static ErroRequisicao traduzir(SQLException e) {
 		String estado = e.getSQLState() == null ? "" : e.getSQLState();
 		String constraint = constraint(e);
 
 		switch (estado) {
 			case RAISE_EXCEPTION:
-				// Mensagens escritas nas procedures do banco (ex.: "Compra 3 não possui itens.").
 				return ErroRequisicao.conflito(mensagemDoServidor(e));
 			case UNIQUE_VIOLATION:
 				return ErroRequisicao.conflito(REGISTRO_REPETIDO.getOrDefault(constraint, "Já existe um registro com estes dados."));

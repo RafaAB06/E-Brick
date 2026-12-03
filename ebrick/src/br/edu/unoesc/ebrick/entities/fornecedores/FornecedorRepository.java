@@ -13,9 +13,17 @@ import br.edu.unoesc.ebrick.sql.Sql;
 import br.edu.unoesc.ebrick.sql.SqlConnection;
 import br.edu.unoesc.ebrick.sql.SqlErrors;
 
+/**
+ * Acesso a fornecedores no banco.
+ */
 public final class FornecedorRepository {
 	private static final FornecedorRepository instancia = new FornecedorRepository();
 
+	/**
+	 * Pega a instância.
+	 *
+	 * @return instância do repositório
+	 */
 	public static FornecedorRepository getInstancia() {
 		return instancia;
 	}
@@ -28,7 +36,6 @@ public final class FornecedorRepository {
 			FROM fornecedor f
 			""";
 
-	/** Texto em razão social / fantasia / cidade / UF, ou dígitos do CNPJ. */
 	private static final String BUSCA = """
 			 AND (f.razao_social ILIKE ? ESCAPE '\\'
 			      OR f.nome_fantasia ILIKE ? ESCAPE '\\'
@@ -43,11 +50,28 @@ public final class FornecedorRepository {
 			"cnpj", "f.cnpj NULLS LAST",
 			"ativo", "f.ativo DESC, f.razao_social");
 
+	/**
+	 * Lista fornecedores com filtro, ordem e paginação.
+	 *
+	 * @param pesquisa termo de busca
+	 * @param ordem ordenação pedida
+	 * @param inicio offset inicial
+	 * @param qtd limite de registros
+	 * @return lista de fornecedores
+	 * @throws SQLException se der ruim no banco
+	 */
 	public List<Fornecedor> listar(String pesquisa, String ordem, int inicio, int qtd) throws SQLException {
 		return consultar(pesquisa, false, Sql.ordem(ordem, ORDENS, ORDENS.get("nome")), inicio, Sql.limitar(qtd));
 	}
 
-	/** Fornecedores ativos para escolher numa compra. */
+	/**
+	 * Busca fornecedores ativos pra usar na compra.
+	 *
+	 * @param pesquisa termo de busca
+	 * @param qtd limite de registros
+	 * @return fornecedores ativos
+	 * @throws SQLException se der ruim no banco
+	 */
 	public List<Fornecedor> selecionar(String pesquisa, int qtd) throws SQLException {
 		return consultar(pesquisa, true, ORDENS.get("nome"), 0, Math.min(Math.max(qtd, 1), 50));
 	}
@@ -79,6 +103,12 @@ public final class FornecedorRepository {
 		}
 	}
 
+	/**
+	 * Atualiza os dados do fornecedor.
+	 *
+	 * @param fornecedor fornecedor com os dados novos
+	 * @throws SQLException se der ruim no banco
+	 */
 	public void atualizar(Fornecedor fornecedor) throws SQLException {
 		String sql = """
 				UPDATE fornecedor
@@ -95,6 +125,13 @@ public final class FornecedorRepository {
 		}
 	}
 
+	/**
+	 * Insere um fornecedor e devolve o id.
+	 *
+	 * @param fornecedor fornecedor a salvar
+	 * @return id gerado
+	 * @throws SQLException se der ruim no banco
+	 */
 	public long inserir(Fornecedor fornecedor) throws SQLException {
 		String sql = """
 				INSERT INTO fornecedor (razao_social, nome_fantasia, cnpj, telefone, email, endereco, cidade, estado, ativo)
@@ -112,6 +149,12 @@ public final class FornecedorRepository {
 		}
 	}
 
+	/**
+	 * Apaga o fornecedor; barra se tiver compra vinculada.
+	 *
+	 * @param id id do fornecedor
+	 * @throws SQLException se der ruim no banco
+	 */
 	public void excluir(long id) throws SQLException {
 		try (Connection conn = SqlConnection.getConnection();
 				PreparedStatement st = conn.prepareStatement("DELETE FROM fornecedor WHERE id_fornecedor = ?")) {

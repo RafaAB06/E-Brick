@@ -13,13 +13,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Pool simples de conexões com o PostgreSQL.
- *
- * O servidor HTTP atende várias requisições ao mesmo tempo. Cada requisição
- * pega a sua própria conexão com {@link #getConnection()} e a devolve ao
- * fechá-la (try-with-resources). Assim uma transação de uma requisição nunca
- * se mistura com a de outra, o que acontecia quando todas compartilhavam a
- * mesma conexão.
+ * Pool simples de conexões com o PostgreSQL para isolar transações entre requisições.
  */
 public final class SqlConnection {
 	private static final long ESPERA_MAXIMA_SEGUNDOS = 10;
@@ -33,7 +27,15 @@ public final class SqlConnection {
 
 	private SqlConnection() {}
 
-	/** Configura o pool e testa a conexão; lança SQLException se o banco não responder. */
+	/**
+	 * Configura o pool e testa se o banco responde.
+	 *
+	 * @param url URL JDBC do PostgreSQL
+	 * @param usuario usuário do banco
+	 * @param senha senha do banco
+	 * @param tamanho limite de conexões do pool
+	 * @throws SQLException se falhar ao conectar ou validar
+	 */
 	public static void connect(String url, String usuario, String senha, int tamanho) throws SQLException {
 		SqlConnection.url = url;
 		SqlConnection.usuario = usuario;
@@ -49,8 +51,10 @@ public final class SqlConnection {
 	}
 
 	/**
-	 * Empresta uma conexão do pool. Feche-a (try-with-resources) para devolvê-la.
-	 * Se a requisição deixou uma transação aberta, ela é desfeita na devolução.
+	 * Empresta uma conexão do pool; fechar devolve e desfaz transação aberta.
+	 *
+	 * @return conexão proxy gerenciada pelo pool
+	 * @throws SQLException se estourar o tempo de espera ou falhar ao abrir conexão
 	 */
 	public static Connection getConnection() throws SQLException {
 		if (vagas == null) throw new IllegalStateException("SqlConnection.connect() não foi chamado.");
@@ -129,7 +133,6 @@ public final class SqlConnection {
 		try {
 			connection.close();
 		} catch (SQLException ignorada) {
-			// conexão já estava quebrada
 		}
 	}
 }

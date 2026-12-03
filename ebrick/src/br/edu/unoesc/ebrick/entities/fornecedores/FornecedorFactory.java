@@ -7,9 +7,19 @@ import br.edu.unoesc.ebrick.http.Dados;
 import br.edu.unoesc.ebrick.http.ErroRequisicao;
 import br.edu.unoesc.ebrick.validator.Validator;
 
+/**
+ * Monta fornecedor do banco ou dos dados enviados.
+ */
 public final class FornecedorFactory {
 	private FornecedorFactory() {}
 
+	/**
+	 * Cria fornecedor a partir da linha do banco.
+	 *
+	 * @param rs linha da consulta
+	 * @return fornecedor montado
+	 * @throws SQLException se falhar ao ler a linha
+	 */
 	public static Fornecedor fromResultSet(ResultSet rs) throws SQLException {
 		return new Fornecedor(
 				rs.getLong("id_fornecedor"),
@@ -24,7 +34,13 @@ public final class FornecedorFactory {
 				rs.getBoolean("ativo"));
 	}
 
-	/** Fornecedor enviado pela tela, validado e no formato gravado no banco. */
+	/**
+	 * Valida os dados da requisição e monta o fornecedor.
+	 *
+	 * @param dados dados da requisição
+	 * @param id id do fornecedor
+	 * @return fornecedor pronto pra salvar
+	 */
 	public static Fornecedor fromDados(Dados dados, long id) {
 		String razaoSocial = dados.textoObrigatorio("razao_social", "Informe a razão social do fornecedor.");
 		if (razaoSocial.length() > 150) throw ErroRequisicao.invalido("A razão social pode ter no máximo 150 caracteres.");

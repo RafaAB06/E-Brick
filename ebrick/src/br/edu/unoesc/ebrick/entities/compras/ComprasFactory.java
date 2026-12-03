@@ -13,9 +13,19 @@ import br.edu.unoesc.ebrick.http.ErroRequisicao;
 import br.edu.unoesc.ebrick.sql.Sql;
 import br.edu.unoesc.ebrick.validator.Validator;
 
+/**
+ * Monta compra e itens do banco ou da requisição.
+ */
 public final class ComprasFactory {
 	private ComprasFactory() {}
 
+	/**
+	 * Cria compra a partir da linha do banco.
+	 *
+	 * @param rs linha da consulta
+	 * @return compra montada
+	 * @throws SQLException se falhar ao ler a linha
+	 */
 	public static Compra fromResultSet(ResultSet rs) throws SQLException {
 		return new Compra(
 				rs.getLong("id_compra"),
@@ -32,6 +42,13 @@ public final class ComprasFactory {
 				null);
 	}
 
+	/**
+	 * Cria item de compra a partir da linha do banco.
+	 *
+	 * @param rs linha da consulta
+	 * @return item montado
+	 * @throws SQLException se falhar ao ler a linha
+	 */
 	public static ItemCompra itemFromResultSet(ResultSet rs) throws SQLException {
 		return new ItemCompra(
 				rs.getLong("id_item_compra"),
@@ -45,8 +62,10 @@ public final class ComprasFactory {
 	}
 
 	/**
-	 * Itens enviados pela tela. Valida quantidade, valor, desconto e produto
-	 * repetido; a existência dos produtos é conferida no repositório.
+	 * Valida e converte os itens enviados pela tela.
+	 *
+	 * @param lista itens recebidos na requisição
+	 * @return lista de itens validados
 	 */
 	public static List<ItemCompra> itensFromDados(List<Dados> lista) {
 		if (lista.isEmpty()) throw ErroRequisicao.invalido("Adicione pelo menos um produto à compra.");

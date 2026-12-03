@@ -17,13 +17,14 @@ import br.edu.unoesc.ebrick.http.Json;
 import br.edu.unoesc.ebrick.http.Requisicao;
 
 /**
- * Aba Usuários (RF05, RF06).
- * GERENCIAR_USUARIOS: criar, renomear, trocar senha e excluir.
- * GERENCIAR_PERMISSOES: escolher as permissões de cada usuário.
+ * Rotas da aba de usuários para cadastro, edição e permissões.
  */
 public final class UsuariosHandler extends HandlerAba {
 	private final UsuarioRepository usuarios = UsuarioRepository.getInstancia();
 
+	/**
+	 * Registra as rotas da aba de usuários.
+	 */
 	public UsuariosHandler() {
 		super(Aba.USUARIOS);
 
@@ -45,7 +46,6 @@ public final class UsuariosHandler extends HandlerAba {
 		return Json.objeto().com("id", id).fim();
 	}
 
-	/** Cada parte só é alterada por quem tem a permissão correspondente. */
 	private Object atualizar(Requisicao r) throws SQLException {
 		Dados d = r.dados();
 		Usuario atual = r.usuario();
@@ -72,7 +72,6 @@ public final class UsuariosHandler extends HandlerAba {
 
 		usuarios.atualizar(id, login, senha, permissoes);
 
-		// Permissões ou senha mudaram: as sessões abertas desse usuário caem.
 		if (!proprio && (permissoes != null || senha != null || login != null)) {
 			Sessoes.getInstancia().invalidarUsuario(id, null);
 		} else if (proprio && senha != null) {

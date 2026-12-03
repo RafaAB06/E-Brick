@@ -7,10 +7,11 @@ import br.edu.unoesc.ebrick.http.Dados;
 import br.edu.unoesc.ebrick.http.ErroRequisicao;
 import br.edu.unoesc.ebrick.validator.Validator;
 
+/** Monta instâncias de cliente a partir do banco ou da requisição. */
 public final class ClienteFactory {
 	private ClienteFactory() {}
 
-	/** Linha da vw_clientes_completo. */
+	/** Cria o cliente a partir de uma linha da vw_clientes_completo. */
 	public static Cliente fromResultSet(ResultSet rs) throws SQLException {
 		long id = rs.getLong("id");
 		String nome = rs.getString("nome");
@@ -28,10 +29,7 @@ public final class ClienteFactory {
 		return new PessoaFisica(id, nome, telefone, email, endereco, cidade, estado, ativo, documento);
 	}
 
-	/**
-	 * Cliente enviado pela tela, validado. {@code tipo_pessoa} decide se o
-	 * documento é CPF (PF) ou CNPJ (PJ).
-	 */
+	/** Valida os dados da requisição e monta um PF ou PJ. */
 	public static Cliente fromDados(Dados dados, long id) {
 		String tipo = dados.texto("tipo_pessoa").toUpperCase();
 		if (!tipo.equals(PessoaFisica.TIPO) && !tipo.equals(PessoaJuridica.TIPO)) {

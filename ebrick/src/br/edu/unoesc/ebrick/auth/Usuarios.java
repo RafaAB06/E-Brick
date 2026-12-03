@@ -10,10 +10,17 @@ import java.util.Set;
 import br.edu.unoesc.ebrick.auth.entities.Usuario;
 import br.edu.unoesc.ebrick.sql.SqlConnection;
 
-/** Autenticação pelo banco (pgcrypto/bcrypt). */
+/**
+ * Autenticação de usuários no banco via {@code fn_autenticar_usuario}.
+ */
 public final class Usuarios {
 	private static final Usuarios instancia = new Usuarios();
 
+	/**
+	 * Retorna a instância única.
+	 *
+	 * @return instância de {@code Usuarios}
+	 */
 	public static Usuarios getInstancia() {
 		return instancia;
 	}
@@ -23,8 +30,12 @@ public final class Usuarios {
 	private static final String SEM_PERMISSAO = "SEM PERMISSAO";
 
 	/**
-	 * Confere login e senha com fn_autenticar_usuario. Devolve o usuário com as
-	 * permissões, ou null se o login ou a senha estiverem errados.
+	 * Valida login e senha no banco.
+	 *
+	 * @param login login do usuário
+	 * @param senha senha em texto puro
+	 * @return usuário com permissões, ou {@code null} se inválido
+	 * @throws SQLException se falhar a consulta no banco
 	 */
 	public Usuario autenticar(String login, String senha) throws SQLException {
 		String sql = "SELECT id_usuario, login, permissoes FROM fn_autenticar_usuario(?, ?)";
@@ -41,7 +52,6 @@ public final class Usuarios {
 		}
 	}
 
-	/** A função devolve as permissões como texto: "A, B, C" ou "SEM PERMISSAO". */
 	private static Set<String> lerPermissoes(String texto) {
 		Set<String> permissoes = new HashSet<>();
 		if (texto == null || texto.equals(SEM_PERMISSAO)) return permissoes;

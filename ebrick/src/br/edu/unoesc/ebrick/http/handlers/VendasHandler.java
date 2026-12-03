@@ -15,12 +15,17 @@ import br.edu.unoesc.ebrick.http.Json;
 import br.edu.unoesc.ebrick.http.Requisicao;
 import br.edu.unoesc.ebrick.validator.Validator;
 
-/** Aba Vendas (RF10, RF11, RF12). Todas as ações exigem REALIZAR_VENDA. */
+/**
+ * Rotas da aba de vendas para listar, criar, pagar e cancelar.
+ */
 public final class VendasHandler extends HandlerAba {
 	private static final int LIMITE_SELETOR = 8;
 
 	private final VendasRepository vendas = VendasRepository.getInstancia();
 
+	/**
+	 * Registra as rotas da aba de vendas.
+	 */
 	public VendasHandler() {
 		super(Aba.VENDAS);
 
@@ -30,7 +35,6 @@ public final class VendasHandler extends HandlerAba {
 		rota("pagar_venda", null, this::pagarVenda);
 		rota("cancelar_venda", null, this::cancelarVenda);
 
-		// Seletores da tela "Nova venda"
 		rota("buscar_clientes", null, r -> Json.lista(
 				ClienteRepository.getInstancia().selecionar(r.dados().texto("pesquisa"), r.dados().inteiro("qtd", LIMITE_SELETOR))));
 		rota("buscar_produtos", null, r -> Json.lista(
@@ -48,7 +52,7 @@ public final class VendasHandler extends HandlerAba {
 				d.decimalOpcional("desconto", BigDecimal.ZERO, "Desconto inválido."), "o desconto");
 
 		long id = vendas.criar(
-				d.idOpcional("id_cliente"), // sem cliente = consumidor não identificado
+				d.idOpcional("id_cliente"),
 				r.usuario().getId(),
 				desconto,
 				VendasFactory.itensFromDados(d.lista("itens")));

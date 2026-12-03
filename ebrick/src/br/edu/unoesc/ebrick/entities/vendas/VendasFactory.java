@@ -13,9 +13,19 @@ import br.edu.unoesc.ebrick.http.ErroRequisicao;
 import br.edu.unoesc.ebrick.sql.Sql;
 import br.edu.unoesc.ebrick.validator.Validator;
 
+/**
+ * Fábrica para conversão de {@link ResultSet} e {@link Dados} em entidades de venda.
+ */
 public final class VendasFactory {
 	private VendasFactory() {}
 
+	/**
+	 * Converte a linha atual de um {@link ResultSet} em uma {@link Venda}.
+	 *
+	 * @param rs resultado da consulta de vendas
+	 * @return instância de {@link Venda} sem itens e pagamentos carregados
+	 * @throws SQLException se ocorrer erro ao ler colunas do {@link ResultSet}
+	 */
 	public static Venda fromResultSet(ResultSet rs) throws SQLException {
 		return new Venda(
 				rs.getLong("id_venda"),
@@ -35,7 +45,13 @@ public final class VendasFactory {
 				null);
 	}
 
-	/** Linha da consulta de itens do VendasRepository. */
+	/**
+	 * Converte a linha atual de um {@link ResultSet} em um {@link ItemVenda}.
+	 *
+	 * @param rs resultado da consulta de itens da venda
+	 * @return instância de {@link ItemVenda}
+	 * @throws SQLException se ocorrer erro ao ler colunas do {@link ResultSet}
+	 */
 	public static ItemVenda itemFromResultSet(ResultSet rs) throws SQLException {
 		return new ItemVenda(
 				rs.getLong("id_produto"),
@@ -48,6 +64,13 @@ public final class VendasFactory {
 				rs.getBigDecimal("subtotal"));
 	}
 
+	/**
+	 * Converte a linha atual de um {@link ResultSet} em um {@link Pagamento}.
+	 *
+	 * @param rs resultado da consulta de pagamentos da venda
+	 * @return instância de {@link Pagamento}
+	 * @throws SQLException se ocorrer erro ao ler colunas do {@link ResultSet}
+	 */
 	public static Pagamento pagamentoFromResultSet(ResultSet rs) throws SQLException {
 		return new Pagamento(
 				rs.getLong("id_pagamento"),
@@ -56,7 +79,13 @@ public final class VendasFactory {
 				Sql.dataHora(rs, "data_pagamento"));
 	}
 
-	/** Itens da nova venda: produto e quantidade. Preço e estoque são conferidos no banco. */
+	/**
+	 * Valida e converte os itens enviados na requisição em uma lista de {@link ItemVenda}.
+	 *
+	 * @param lista lista de objetos {@link Dados} representando os itens
+	 * @return lista validada de itens sem duplicidade de produto
+	 * @throws ErroRequisicao se a lista estiver vazia, exceder o limite, repetir produto ou tiver quantidade inválida
+	 */
 	public static List<ItemVenda> itensFromDados(List<Dados> lista) {
 		if (lista.isEmpty()) throw ErroRequisicao.invalido("Adicione pelo menos um produto à venda.");
 		if (lista.size() > 500) throw ErroRequisicao.invalido("Uma venda pode ter no máximo 500 produtos.");

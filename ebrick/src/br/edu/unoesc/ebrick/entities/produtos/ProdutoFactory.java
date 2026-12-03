@@ -9,10 +9,19 @@ import br.edu.unoesc.ebrick.http.Dados;
 import br.edu.unoesc.ebrick.http.ErroRequisicao;
 import br.edu.unoesc.ebrick.validator.Validator;
 
+/**
+ * Monta produto a partir do banco ou dos dados da tela.
+ */
 public final class ProdutoFactory {
 	private ProdutoFactory() {}
 
-	/** Linha das consultas de ProdutoRepository (colunas com os nomes abaixo). */
+	/**
+	 * Monta produto a partir de uma linha da consulta.
+	 *
+	 * @param rs resultado da consulta
+	 * @return produto montado
+	 * @throws SQLException se falhar ao ler o resultado
+	 */
 	public static Produto fromResultSet(ResultSet rs) throws SQLException {
 		Categoria categoria = new Categoria(rs.getLong("id_categoria"), rs.getString("categoria_nome"),
 				rs.getString("categoria_descricao"));
@@ -32,7 +41,13 @@ public final class ProdutoFactory {
 				rs.getBoolean("ativo"));
 	}
 
-	/** Produto enviado pela tela de estoque, já validado. */
+	/**
+	 * Valida os campos da requisição e cria o produto.
+	 *
+	 * @param dados dados vindos da requisição
+	 * @param id id do produto
+	 * @return produto validado
+	 */
 	public static Produto fromDados(Dados dados, long id) {
 		String codigo = dados.textoObrigatorio("codigo", "Informe o código do produto.");
 		if (codigo.length() > 30) throw ErroRequisicao.invalido("O código pode ter no máximo 30 caracteres.");

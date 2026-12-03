@@ -4,28 +4,40 @@ import java.util.List;
 
 import com.sun.net.httpserver.HttpExchange;
 
+/**
+ * Utilitário para leitura e manipulação do cookie de sessão HTTP.
+ */
 public final class Cookies {
 	private Cookies() {}
 
 	private static final String NOME_SESSAO = "sessionid";
 
 	/**
-	 * HttpOnly: o JavaScript da página não lê o token.
-	 * SameSite=Strict: outro site não consegue enviar requisições com a sessão.
+	 * Adiciona o cookie de sessão com flags {@code HttpOnly} e {@code SameSite=Strict}.
+	 *
+	 * @param exchange troca HTTP da resposta
+	 * @param token identificador da sessão
 	 */
 	public static void addCookieSessao(HttpExchange exchange, String token) {
 		String cookie = String.format("%s=%s; Path=/; HttpOnly; SameSite=Strict", NOME_SESSAO, token);
 		exchange.getResponseHeaders().add("Set-Cookie", cookie);
 	}
 
+	/**
+	 * Expira o cookie de sessão definindo {@code Max-Age=0}.
+	 *
+	 * @param exchange troca HTTP da resposta
+	 */
 	public static void removerCookieSessao(HttpExchange exchange) {
 		exchange.getResponseHeaders().add("Set-Cookie",
 				NOME_SESSAO + "=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict");
 	}
 
 	/**
-	 * O navegador manda todos os cookies juntos: "a=1; sessionid=xyz; b=2".
-	 * Cada par é separado por ";" e só o primeiro "=" divide nome e valor.
+	 * Extrai o valor do cookie de sessão da requisição, ou {@code null} se ausente.
+	 *
+	 * @param exchange troca HTTP da requisição
+	 * @return token da sessão ou {@code null}
 	 */
 	public static String getCookieSessao(HttpExchange exchange) {
 		List<String> cabecalhos = exchange.getRequestHeaders().get("Cookie");

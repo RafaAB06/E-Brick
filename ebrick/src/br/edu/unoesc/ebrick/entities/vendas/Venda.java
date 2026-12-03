@@ -10,8 +10,7 @@ import br.edu.unoesc.ebrick.entities.Identificador;
 import br.edu.unoesc.ebrick.http.Json;
 
 /**
- * Venda. Situações: ABERTA (aguardando pagamento; os itens já estão reservados
- * no estoque), FINALIZADA (paga) e CANCELADA (itens voltam ao estoque).
+ * Representa uma venda nos estados {@code ABERTA}, {@code FINALIZADA} ou {@code CANCELADA}.
  */
 public class Venda extends Identificador {
 	public static final String ABERTA = "ABERTA";
@@ -33,6 +32,25 @@ public class Venda extends Identificador {
 	private final List<ItemVenda> itens;
 	private final List<Pagamento> pagamentos;
 
+	/**
+	 * Cria uma instância de venda com seus dados resumidos e, opcionalmente, detalhes.
+	 *
+	 * @param id identificador da venda
+	 * @param idCliente identificador do cliente, ou {@code null}
+	 * @param cliente nome do cliente
+	 * @param tipoPessoa tipo de pessoa do cliente
+	 * @param documento documento do cliente
+	 * @param usuario login do usuário que registrou a venda
+	 * @param dataVenda data e hora da venda
+	 * @param status situação atual da venda
+	 * @param subtotal subtotal dos itens
+	 * @param desconto valor de desconto da venda
+	 * @param total valor total líquido da venda
+	 * @param totalPago valor total já pago
+	 * @param qtdItens quantidade de itens da venda
+	 * @param itens lista de itens da venda, ou {@code null}
+	 * @param pagamentos lista de pagamentos da venda, ou {@code null}
+	 */
 	public Venda(long id, Long idCliente, String cliente, String tipoPessoa, String documento, String usuario,
 			LocalDateTime dataVenda, String status, BigDecimal subtotal, BigDecimal desconto, BigDecimal total,
 			BigDecimal totalPago, int qtdItens, List<ItemVenda> itens, List<Pagamento> pagamentos) {
@@ -53,23 +71,50 @@ public class Venda extends Identificador {
 		this.pagamentos = pagamentos;
 	}
 
+	/**
+	 * Retorna uma nova instância da venda preenchida com itens e pagamentos.
+	 *
+	 * @param itens itens da venda
+	 * @param pagamentos pagamentos registrados na venda
+	 * @return nova {@link Venda} com os detalhes informados
+	 */
 	public Venda comDetalhes(List<ItemVenda> itens, List<Pagamento> pagamentos) {
 		return new Venda(getId(), idCliente, cliente, tipoPessoa, documento, usuario, dataVenda, status, subtotal,
 				desconto, total, totalPago, qtdItens, itens, pagamentos);
 	}
 
+	/**
+	 * Retorna a situação atual da venda.
+	 *
+	 * @return status da venda
+	 */
 	public String getStatus() {
 		return status;
 	}
 
+	/**
+	 * Retorna o valor total líquido da venda.
+	 *
+	 * @return valor total
+	 */
 	public BigDecimal getTotal() {
 		return total;
 	}
 
+	/**
+	 * Calcula o saldo restante a pagar, limitado a zero.
+	 *
+	 * @return saldo pendente não negativo
+	 */
 	public BigDecimal getSaldo() {
 		return total.subtract(totalPago).max(BigDecimal.ZERO);
 	}
 
+	/**
+	 * Serializa a venda e seus detalhes disponíveis em um {@link JSONObject}.
+	 *
+	 * @return representação JSON da venda
+	 */
 	@Override
 	public JSONObject toJsonObject() {
 		JSONObject clienteJson = idCliente == null ? null : Json.objeto()

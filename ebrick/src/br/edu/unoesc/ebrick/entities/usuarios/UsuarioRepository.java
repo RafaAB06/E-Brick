@@ -19,22 +19,32 @@ import br.edu.unoesc.ebrick.sql.SqlErrors;
 import br.edu.unoesc.ebrick.sql.Transacao;
 
 /**
- * Usuários do sistema (RF05) e suas permissões (RF06).
- * Senhas gravadas com bcrypt pelo pgcrypto, como no ebrick.sql.
+ * Repositório de usuários e suas permissões com senhas armazenadas via bcrypt no banco.
  */
 public final class UsuarioRepository {
 	private static final UsuarioRepository instancia = new UsuarioRepository();
 
+	private UsuarioRepository() {}
+
+	/**
+	 * Retorna a instância singleton do repositório de usuários.
+	 *
+	 * @return instância de {@link UsuarioRepository}
+	 */
 	public static UsuarioRepository getInstancia() {
 		return instancia;
 	}
-
-	private UsuarioRepository() {}
 
 	public static final int SENHA_MINIMA = 6;
 	/** bcrypt só considera os primeiros 72 bytes. */
 	public static final int SENHA_MAXIMA = 72;
 
+	/**
+	 * Lista usuários ordenados por login com permissões e indicador de movimentação.
+	 *
+	 * @return lista de objetos JSON com dados de cada usuário
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 */
 	public List<JSONObject> listar() throws SQLException {
 		String sql = """
 				SELECT u.id, u.login,
@@ -64,6 +74,16 @@ public final class UsuarioRepository {
 		return usuarios;
 	}
 
+	/**
+	 * Cria um usuário com senha criptografada e vincula suas permissões.
+	 *
+	 * @param login login do usuário
+	 * @param senha senha em texto puro
+	 * @param permissoes códigos de permissão a atribuir
+	 * @return identificador do usuário criado
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se login, senha ou permissões forem inválidos
+	 */
 	public long criar(String login, String senha, Collection<String> permissoes) throws SQLException {
 		validarLogin(login);
 		validarSenha(senha);
@@ -84,8 +104,14 @@ public final class UsuarioRepository {
 	}
 
 	/**
-	 * Altera o usuário. Parâmetros nulos não mudam: login, senha (vazia = mantém)
-	 * e permissões.
+	 * Atualiza os campos não nulos do usuário (login, senha e permissões).
+	 *
+	 * @param id identificador do usuário
+	 * @param login novo login, ou {@code null} para manter
+	 * @param senha nova senha, ou {@code null} para manter
+	 * @param permissoes nova coleção de permissões, ou {@code null} para manter
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se o usuário não existir ou algum dado for inválido
 	 */
 	public void atualizar(long id, String login, String senha, Collection<String> permissoes) throws SQLException {
 		if (login != null) validarLogin(login);
@@ -124,6 +150,13 @@ public final class UsuarioRepository {
 		});
 	}
 
+	/**
+	 * Exclui o usuário e suas permissões, bloqueando se houver compras ou vendas vinculadas.
+	 *
+	 * @param id identificador do usuário
+	 * @throws SQLException se ocorrer erro de banco de dados não tratado
+	 * @throws ErroRequisicao se o usuário não existir ou possuir movimentações
+	 */
 	public void excluir(long id) throws SQLException {
 		try {
 			Transacao.executar(conn -> {
@@ -146,6 +179,15 @@ public final class UsuarioRepository {
 		}
 	}
 
+	/**
+	 * Grava as permissões válidas informadas para o usuário.
+	 *
+	 * @param conn conexão JDBC ativa
+	 * @param idUsuario identificador do usuário
+	 * @param permissoes códigos de permissão
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se alguma permissão não existir
+	 */
 	private static void gravarPermissoes(Connection conn, long idUsuario, Collection<String> permissoes) throws SQLException {
 		if (permissoes.isEmpty()) return;
 
@@ -164,12 +206,24 @@ public final class UsuarioRepository {
 		}
 	}
 
+	/**
+	 * Valida o formato e o tamanho do login.
+	 *
+	 * @param login login a validar
+	 * @throws ErroRequisicao se o login for nulo ou não atender ao padrão permitido
+	 */
 	private static void validarLogin(String login) {
 		if (login == null || !login.matches("^[A-Za-z0-9._-]{3,64}$")) {
 			throw ErroRequisicao.invalido("O login deve ter de 3 a 64 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.");
 		}
 	}
 
+	/**
+	 * Valida o tamanho mínimo em caracteres e máximo em bytes UTF-8 da senha.
+	 *
+	 * @param senha senha a validar
+	 * @throws ErroRequisicao se a senha for nula, curta ou exceder 72 bytes
+	 */
 	private static void validarSenha(String senha) {
 		if (senha == null || senha.length() < SENHA_MINIMA) {
 			throw ErroRequisicao.invalido("A senha deve ter pelo menos " + SENHA_MINIMA + " caracteres.");

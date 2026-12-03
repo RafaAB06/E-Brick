@@ -21,24 +21,24 @@ import br.edu.unoesc.ebrick.sql.SqlConnection;
 import br.edu.unoesc.ebrick.sql.Transacao;
 
 /**
- * Vendas.
- *
- * Fluxo: ABERTA (itens reservados no estoque, aguardando pagamento) ->
- * FINALIZADA quando os pagamentos cobrem o total (sp_finalizar_venda), ou
- * CANCELADA (sp_cancelar_venda; os itens voltam ao estoque).
+ * Repositório de vendas para consulta, abertura, pagamento, finalização e cancelamento.
  */
 public final class VendasRepository {
 	private static final VendasRepository instancia = new VendasRepository();
 
+	private VendasRepository() {}
+
+	/**
+	 * Retorna a instância singleton do repositório de vendas.
+	 *
+	 * @return instância de {@link VendasRepository}
+	 */
 	public static VendasRepository getInstancia() {
 		return instancia;
 	}
 
-	private VendasRepository() {}
-
 	/**
-	 * Mesmo cálculo da vw_vendas, com o subtotal arredondado para centavos como
-	 * em sp_finalizar_venda (quantidade com 3 casas x preço gera mais casas).
+	 * Consulta base de vendas com totais calculados e subtotal arredondado em duas casas.
 	 */
 	private static final String SELECT = """
 			SELECT v.id_venda, v.id_cliente, c.nome AS cliente, c.tipo_pessoa, c.documento,
@@ -77,6 +77,17 @@ public final class VendasRepository {
 
 	private static final Set<String> SITUACOES = Set.of(Venda.ABERTA, Venda.FINALIZADA, Venda.CANCELADA);
 
+	/**
+	 * Lista vendas filtradas por status e termo de busca, ordenadas e paginadas.
+	 *
+	 * @param pesquisa filtro por número da venda, nome ou documento do cliente
+	 * @param status situação da venda a filtrar, ou vazio/inválido para todas
+	 * @param ordem chave de ordenação
+	 * @param inicio índice inicial da paginação
+	 * @param qtd quantidade máxima de registros
+	 * @return lista de vendas encontradas
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 */
 	public List<Venda> listar(String pesquisa, String status, String ordem, int inicio, int qtd) throws SQLException {
 		StringBuilder sql = new StringBuilder(SELECT).append(" WHERE TRUE");
 		boolean filtrarStatus = SITUACOES.contains(status);
@@ -107,13 +118,29 @@ public final class VendasRepository {
 		}
 	}
 
-	/** Venda com itens e pagamentos (detalhe). */
+	/**
+	 * Busca uma venda pelo identificador com seus itens e pagamentos.
+	 *
+	 * @param id identificador da venda
+	 * @return venda detalhada
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se a venda não existir
+	 */
 	public Venda obter(long id) throws SQLException {
 		try (Connection conn = SqlConnection.getConnection()) {
 			return obter(conn, id);
 		}
 	}
 
+	/**
+	 * Carrega uma venda, seus itens e seus pagamentos usando uma conexão existente.
+	 *
+	 * @param conn conexão JDBC ativa
+	 * @param id identificador da venda
+	 * @return venda detalhada
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se a venda não existir
+	 */
 	private static Venda obter(Connection conn, long id) throws SQLException {
 		Venda venda;
 		try (PreparedStatement st = conn.prepareStatement(SELECT + " WHERE v.id_venda = ?")) {
@@ -154,9 +181,15 @@ public final class VendasRepository {
 	}
 
 	/**
-	 * Registra a venda ABERTA. O preço de cada item é o preço de venda atual do
-	 * produto (lido do banco, não da tela) e o estoque é conferido com os
-	 * produtos travados, para não vender a mesma unidade duas vezes.
+	 * Cria uma venda em aberto validando cliente, estoque e preços atuais dos produtos.
+	 *
+	 * @param idCliente identificador do cliente, ou {@code null} para venda sem cliente
+	 * @param idUsuario identificador do usuário que registra a venda
+	 * @param desconto valor de desconto aplicado à venda
+	 * @param itens itens da venda
+	 * @return identificador da venda criada
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se cliente, produto, estoque ou desconto forem inválidos
 	 */
 	public long criar(Long idCliente, long idUsuario, BigDecimal desconto, List<ItemVenda> itens) throws SQLException {
 		return Transacao.executar(conn -> {
@@ -227,10 +260,14 @@ public final class VendasRepository {
 	}
 
 	/**
-	 * Registra um pagamento (pode ser parcial). Quando o total pago cobre a
-	 * venda, ela é finalizada por sp_finalizar_venda na mesma transação.
+	 * Registra um pagamento na venda e a finaliza via {@code sp_finalizar_venda} quando quitada.
 	 *
-	 * @return situação e saldo da venda depois do pagamento
+	 * @param idVenda identificador da venda
+	 * @param forma forma de pagamento
+	 * @param valor valor pago
+	 * @return JSON com {@code status} e {@code saldo} atualizados da venda
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se a venda não existir, já estiver encerrada ou o valor for inválido
 	 */
 	public JSONObject pagar(long idVenda, String forma, BigDecimal valor) throws SQLException {
 		return Transacao.executar(conn -> {
@@ -274,7 +311,13 @@ public final class VendasRepository {
 		});
 	}
 
-	/** Cancela pela procedure sp_cancelar_venda; os itens voltam ao estoque (vw_estoque). */
+	/**
+	 * Cancela a venda pela procedure {@code sp_cancelar_venda}.
+	 *
+	 * @param idVenda identificador da venda
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se a venda não existir ou já estiver cancelada
+	 */
 	public void cancelar(long idVenda) throws SQLException {
 		Transacao.executar(conn -> {
 			try (PreparedStatement st = conn.prepareStatement("SELECT status FROM venda WHERE id_venda = ? FOR UPDATE")) {
@@ -292,6 +335,14 @@ public final class VendasRepository {
 		});
 	}
 
+	/**
+	 * Verifica se o cliente existe e está ativo.
+	 *
+	 * @param conn conexão JDBC ativa
+	 * @param idCliente identificador do cliente
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 * @throws ErroRequisicao se o cliente não existir ou estiver inativo
+	 */
 	private static void validarCliente(Connection conn, long idCliente) throws SQLException {
 		try (PreparedStatement st = conn.prepareStatement("SELECT ativo FROM cliente WHERE id = ?")) {
 			st.setLong(1, idCliente);
@@ -302,10 +353,22 @@ public final class VendasRepository {
 		}
 	}
 
+	/**
+	 * Formata uma quantidade removendo zeros à direita e usando vírgula decimal.
+	 *
+	 * @param quantidade quantidade a formatar
+	 * @return texto formatado
+	 */
 	private static String formatar(BigDecimal quantidade) {
 		return quantidade.stripTrailingZeros().toPlainString().replace('.', ',');
 	}
 
+	/**
+	 * Formata um valor monetário em reais com duas casas decimais e vírgula.
+	 *
+	 * @param valor valor monetário
+	 * @return texto no formato {@code R$ 0,00}
+	 */
 	private static String dinheiro(BigDecimal valor) {
 		return "R$ " + valor.setScale(2, RoundingMode.HALF_UP).toPlainString().replace('.', ',');
 	}

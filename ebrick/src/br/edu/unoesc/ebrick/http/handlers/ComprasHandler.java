@@ -12,14 +12,16 @@ import br.edu.unoesc.ebrick.http.Json;
 import br.edu.unoesc.ebrick.http.Requisicao;
 
 /**
- * Aba Compras (RF07, RF08, RF09, RF12). Todas as ações exigem REALIZAR_COMPRA,
- * que é a permissão da própria aba.
+ * Handler da aba Compras para consulta, criação, edição, recebimento e cancelamento de compras.
  */
 public final class ComprasHandler extends HandlerAba {
 	private static final int LIMITE_SELETOR = 8;
 
 	private final ComprasRepository compras = ComprasRepository.getInstancia();
 
+	/**
+	 * Registra as rotas de compras e seletores da aba Compras.
+	 */
 	public ComprasHandler() {
 		super(Aba.COMPRAS);
 
@@ -37,11 +39,25 @@ public final class ComprasHandler extends HandlerAba {
 				ProdutoRepository.getInstancia().selecionar(r.dados().texto("pesquisa"), r.dados().inteiro("qtd", LIMITE_SELETOR))));
 	}
 
+	/**
+	 * Lista compras filtradas e paginadas.
+	 *
+	 * @param r requisição com parâmetros de busca, situação e paginação
+	 * @return lista JSON de compras
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 */
 	private Object buscarCompras(Requisicao r) throws SQLException {
 		Pagina p = Pagina.de(r.dados());
 		return Json.lista(compras.listar(p.pesquisa(), r.dados().texto("situacao"), p.ordem(), p.inicio(), p.qtd()));
 	}
 
+	/**
+	 * Cria uma nova compra com seus itens e retorna seu {@code id}.
+	 *
+	 * @param r requisição com fornecedor, observação e lista de itens
+	 * @return JSON com o {@code id} gerado
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 */
 	private Object criarCompra(Requisicao r) throws SQLException {
 		Dados d = r.dados();
 		long id = compras.criar(
@@ -52,6 +68,13 @@ public final class ComprasHandler extends HandlerAba {
 		return Json.objeto().com("id", id).fim();
 	}
 
+	/**
+	 * Atualiza uma compra e seus itens, retornando seu {@code id}.
+	 *
+	 * @param r requisição com {@code id_compra}, fornecedor, observação e itens
+	 * @return JSON com o {@code id} da compra
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 */
 	private Object atualizarCompra(Requisicao r) throws SQLException {
 		Dados d = r.dados();
 		long id = idCompra(d);
@@ -63,16 +86,36 @@ public final class ComprasHandler extends HandlerAba {
 		return Json.objeto().com("id", id).fim();
 	}
 
+	/**
+	 * Registra o recebimento da compra informada.
+	 *
+	 * @param r requisição com {@code id_compra}
+	 * @return {@code null} para resposta padrão
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 */
 	private Object receberCompra(Requisicao r) throws SQLException {
 		compras.receber(idCompra(r.dados()));
 		return null;
 	}
 
+	/**
+	 * Cancela a compra informada.
+	 *
+	 * @param r requisição com {@code id_compra}
+	 * @return {@code null} para resposta padrão
+	 * @throws SQLException se ocorrer erro de banco de dados
+	 */
 	private Object cancelarCompra(Requisicao r) throws SQLException {
 		compras.cancelar(idCompra(r.dados()));
 		return null;
 	}
 
+	/**
+	 * Extrai e valida o identificador da compra nos dados da requisição.
+	 *
+	 * @param dados dados de entrada da requisição
+	 * @return identificador da compra
+	 */
 	private static long idCompra(Dados dados) {
 		return dados.id("id_compra", "Compra inválida.");
 	}
