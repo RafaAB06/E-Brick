@@ -100,7 +100,7 @@ Cada usuário vê apenas as abas liberadas pelas suas permissões. O servidor co
 📦 ebrick
 ├── 📁 Documentação
 │
-├── 📁 E-Brick                    Projeto Java
+├── 📁 ebrick                     Projeto Java
 │   ├── 📁 lib                    Driver do PostgreSQL e org.json
 │   ├── 📁 web                    Telas (uma pasta por aba) + lib.js e lib.css
 │   ├── 📁 docs                   Javadocs
